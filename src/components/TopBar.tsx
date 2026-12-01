@@ -14,6 +14,8 @@ import {
   Palette,
   Grid,
   CheckCircle2,
+  HelpCircle,
+  Trash2,
 } from 'lucide-react';
 import { BOARD_THEMES, NOTE_THEMES } from '../constants/themes';
 import type { GridStyle, NoteThemeId, ThemeId } from '../types/board';
@@ -33,6 +35,7 @@ interface TopBarProps {
   onChangeTheme: (theme: ThemeId) => void;
   onChangeGrid: (grid: GridStyle) => void;
   onAddNote: (theme: NoteThemeId) => void;
+  onClearBoard: () => void;
   onCopyMarkdown: () => void;
   onCopyImage: () => void;
   onExportPNG: () => void;
@@ -53,18 +56,19 @@ export const TopBar: React.FC<TopBarProps> = ({
   onChangeTheme,
   onChangeGrid,
   onAddNote,
+  onClearBoard,
   onCopyMarkdown,
   onCopyImage,
   onExportPNG,
   onExportPDF,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
-  const [menuOpen, setMenuOpen] = useState<'none' | 'theme' | 'note' | 'export'>('none');
+  const [menuOpen, setMenuOpen] = useState<'none' | 'theme' | 'note' | 'export' | 'help'>('none');
   const isLight = BOARD_THEMES[themeId].isLight;
 
   const glassCls = isLight
-    ? 'bg-white/85 border-zinc-200/90 text-zinc-800 shadow-zinc-900/10'
-    : 'bg-zinc-950/80 border-white/12 text-zinc-100 shadow-black/70';
+    ? 'bg-white/88 border-zinc-200/90 text-zinc-800 shadow-zinc-900/10'
+    : 'bg-zinc-950/82 border-white/12 text-zinc-100 shadow-black/70';
 
   const btnCls = `p-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-medium ${
     isLight ? 'hover:bg-zinc-200/70' : 'hover:bg-white/10'
@@ -90,7 +94,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     >
       {/* Left: Sidebar + Title + Saved Badge */}
       <div className="flex items-center gap-1 sm:gap-2 min-w-0">
-        <button title="Toggle Notebooks Sidebar" onClick={onToggleSidebar} className={btnCls}>
+        <button title="Notebooks & Boards" onClick={onToggleSidebar} className={btnCls}>
           <PanelLeft className="w-4 h-4" />
         </button>
 
@@ -112,8 +116,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         </span>
       </div>
 
-      {/* Center: Undo/Redo + Theme/Grid + Quick Add Note */}
-      <div className="flex items-center gap-1">
+      {/* Center: Undo/Redo + Theme/Grid + 1-Click Add Note */}
+      <div className="flex items-center gap-0.5 sm:gap-1">
         <button
           title="Undo (Ctrl+Z)"
           disabled={!canUndo}
@@ -131,7 +135,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <Redo2 className="w-4 h-4" />
         </button>
 
-        <div className={`w-px h-5 mx-1 ${isLight ? 'bg-zinc-300' : 'bg-white/12'}`} />
+        <div className={`w-px h-5 mx-0.5 sm:mx-1 ${isLight ? 'bg-zinc-300' : 'bg-white/12'}`} />
 
         {/* Theme & Grid Popover */}
         <div className="relative">
@@ -141,12 +145,12 @@ export const TopBar: React.FC<TopBarProps> = ({
             className={btnCls}
           >
             <Palette className="w-4 h-4 text-cyan-400" />
-            <span className="hidden sm:inline">Board</span>
+            <span className="hidden sm:inline">Theme</span>
           </button>
 
           {menuOpen === 'theme' && (
             <div
-              className={`absolute left-0 top-10 w-60 p-3 rounded-2xl border backdrop-blur-2xl shadow-2xl space-y-3 ${glassCls}`}
+              className={`absolute left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 top-10 w-60 p-3 rounded-2xl border backdrop-blur-2xl shadow-2xl space-y-3 ${glassCls}`}
             >
               <div>
                 <div className="text-[10px] font-bold uppercase tracking-wider opacity-60 mb-1.5">
@@ -207,19 +211,41 @@ export const TopBar: React.FC<TopBarProps> = ({
                   ))}
                 </div>
               </div>
+
+              <div className={`pt-2 border-t ${isLight ? 'border-zinc-200' : 'border-white/10'}`}>
+                <button
+                  onClick={() => {
+                    setMenuOpen('none');
+                    onClearBoard();
+                  }}
+                  className="w-full py-1.5 px-2.5 rounded-lg text-[11px] font-medium text-rose-400 hover:bg-rose-500/15 flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Clear Entire Board
+                </button>
+              </div>
             </div>
           )}
         </div>
 
-        {/* + Add Note */}
-        <div className="relative">
+        {/* 1-Click Add Note + Color Picker Chevron */}
+        <div className="relative flex items-center">
           <button
-            title="Add Note"
-            onClick={() => setMenuOpen(menuOpen === 'note' ? 'none' : 'note')}
-            className="px-2 sm:px-2.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-400 text-xs font-semibold flex items-center gap-1 transition-colors"
+            title="Add Note (or double-click anywhere)"
+            onClick={() => {
+              onAddNote('cyan');
+              setMenuOpen('none');
+            }}
+            className="px-2 sm:px-2.5 py-1.5 rounded-l-xl bg-cyan-500/18 hover:bg-cyan-500/28 border border-cyan-400/35 text-cyan-400 text-xs font-semibold flex items-center gap-1 transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Add Note</span>
+            <span className="hidden sm:inline">Note</span>
+          </button>
+          <button
+            title="Choose Note Color"
+            onClick={() => setMenuOpen(menuOpen === 'note' ? 'none' : 'note')}
+            className="px-1.5 py-1.5 rounded-r-xl bg-cyan-500/12 hover:bg-cyan-500/25 border border-l-0 border-cyan-400/35 text-cyan-400 transition-colors flex items-center"
+          >
+            <ChevronDown className="w-3.5 h-3.5" />
           </button>
 
           {menuOpen === 'note' && (
@@ -255,19 +281,20 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
       </div>
 
-      {/* Right: Copy & Export + Collapse */}
-      <div className="flex items-center gap-1">
+      {/* Right: Copy & Export + Quick Help + Collapse */}
+      <div className="flex items-center gap-0.5 sm:gap-1">
         <div className="relative">
           <button
+            title="Copy & Export"
             onClick={() => setMenuOpen(menuOpen === 'export' ? 'none' : 'export')}
-            className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+            className={`px-2 sm:px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
               isLight
                 ? 'border-zinc-300 hover:bg-zinc-100'
                 : 'border-white/15 hover:bg-white/10'
             }`}
           >
             <Share2 className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden sm:inline">Copy & Export</span>
+            <span className="hidden sm:inline">Export</span>
           </button>
 
           {menuOpen === 'export' && (
@@ -341,10 +368,37 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
         </div>
 
+        {/* Quick Help */}
+        <div className="relative">
+          <button
+            title="Quick Guide & Shortcuts"
+            onClick={() => setMenuOpen(menuOpen === 'help' ? 'none' : 'help')}
+            className={btnCls}
+          >
+            <HelpCircle className="w-4 h-4 opacity-75" />
+          </button>
+
+          {menuOpen === 'help' && (
+            <div
+              className={`absolute right-0 top-10 w-64 p-3 rounded-2xl border backdrop-blur-2xl shadow-2xl space-y-2 text-xs ${glassCls}`}
+            >
+              <div className="font-bold text-cyan-400">Quick Guide</div>
+              <ul className="space-y-1.5 text-[11px] opacity-85">
+                <li><strong>Double-click</strong> empty space → New Note</li>
+                <li><strong>Right-drag / Space+drag</strong> → Pan board</li>
+                <li><strong>Scroll / Pinch</strong> → Zoom 10%–400%</li>
+                <li><strong>P</strong> Pen/Chalk • <strong>M</strong> Highlighter</li>
+                <li><strong>S</strong> Shapes • <strong>E</strong> Eraser • <strong>V</strong> Select</li>
+                <li><strong>Ctrl+Z / Ctrl+Y</strong> → Undo / Redo</li>
+              </ul>
+            </div>
+          )}
+        </div>
+
         <button
           title="Collapse Top Bar"
           onClick={() => setCollapsed(true)}
-          className={btnCls}
+          className={`${btnCls} hidden sm:flex`}
         >
           <ChevronUp className="w-4 h-4" />
         </button>

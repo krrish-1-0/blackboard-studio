@@ -246,17 +246,40 @@ export const BottomDock: React.FC<BottomDockProps> = ({
 
               <div className={`w-px h-4 ${isLight ? 'bg-zinc-300' : 'bg-white/15'}`} />
 
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] opacity-60 w-9">{strokeSize}px</span>
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <div className="flex items-center gap-1" title="Quick Stroke Sizes">
+                  {[2, 4, 8, 16].map((preset) => (
+                    <button
+                      key={preset}
+                      onClick={() => onChangeSize(preset)}
+                      className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
+                        strokeSize === preset
+                          ? 'bg-cyan-500/25 ring-1 ring-cyan-400'
+                          : isLight
+                          ? 'hover:bg-zinc-200/70'
+                          : 'hover:bg-white/10'
+                      }`}
+                    >
+                      <span
+                        className="rounded-full"
+                        style={{
+                          width: Math.max(3, Math.min(14, preset)),
+                          height: Math.max(3, Math.min(14, preset)),
+                          backgroundColor: strokeColor,
+                        }}
+                      />
+                    </button>
+                  ))}
+                </div>
                 <input
                   type="range"
                   min={1}
                   max={40}
                   value={strokeSize}
                   onChange={(e) => onChangeSize(Number(e.target.value))}
-                  className="w-20 accent-cyan-400"
+                  className="w-16 sm:w-20 accent-cyan-400"
                 />
-                <span className="text-[10px] opacity-60 w-9">
+                <span className="hidden sm:inline text-[10px] opacity-60 w-8">
                   {Math.round(strokeOpacity * 100)}%
                 </span>
                 <input
@@ -265,7 +288,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                   max={100}
                   value={Math.round(strokeOpacity * 100)}
                   onChange={(e) => onChangeOpacity(Number(e.target.value) / 100)}
-                  className="w-16 accent-cyan-400"
+                  className="hidden sm:block w-14 accent-cyan-400"
                 />
               </div>
             </>

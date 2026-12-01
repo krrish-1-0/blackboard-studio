@@ -512,7 +512,7 @@ export function App() {
     }
 
     const isPanning =
-      e.button === 1 || spacePressed || activeTool === 'hand';
+      e.button === 1 || e.button === 2 || spacePressed || activeTool === 'hand';
 
     if (isPanning) {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -1051,6 +1051,13 @@ export function App() {
           const cy = (viewport.h / 2 - cam.y) / cam.zoom - 105;
           spawnNoteAt(cx, cy, nt);
         }}
+        onClearBoard={() => {
+          if (activeBoard.elements.length === 0 && activeBoard.notes.length === 0) return;
+          pushHistory(activeBoard);
+          updateActiveBoard((b) => ({ ...b, elements: [], notes: [] }));
+          setSelection({ elementIds: [], noteIds: [] });
+          showToast('Board cleared (Ctrl+Z to undo)');
+        }}
         onCopyMarkdown={async () => {
           const md = notesToMarkdown(activeBoard.name, activeBoard.notes);
           await navigator.clipboard.writeText(md);
@@ -1134,6 +1141,7 @@ export function App() {
         onPointerMove={handleCanvasPointerMove}
         onPointerUp={handleCanvasPointerUp}
         onDoubleClick={handleDoubleClick}
+        onContextMenu={(e) => e.preventDefault()}
         style={{ cursor: cursorStyle, touchAction: 'none' }}
         className="block w-full h-full"
       />
