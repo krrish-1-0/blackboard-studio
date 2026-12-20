@@ -67,11 +67,11 @@ export const TopBar: React.FC<TopBarProps> = ({
   const isLight = BOARD_THEMES[themeId].isLight;
 
   const glassCls = isLight
-    ? 'bg-white/88 border-zinc-200/90 text-zinc-800 shadow-zinc-900/10'
-    : 'bg-zinc-950/82 border-white/12 text-zinc-100 shadow-black/70';
+    ? 'bg-white/95 border-zinc-200 text-zinc-800 shadow-sm'
+    : 'bg-zinc-950/92 border-white/10 text-zinc-100 shadow-sm';
 
   const btnCls = `p-1.5 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-medium ${
-    isLight ? 'hover:bg-zinc-200/70' : 'hover:bg-white/10'
+    isLight ? 'hover:bg-zinc-100 text-zinc-700' : 'hover:bg-white/8 text-zinc-300 hover:text-white'
   }`;
 
   if (collapsed) {
@@ -90,7 +90,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header
-      className={`fixed top-2 sm:top-3 left-2 sm:left-3 right-2 sm:right-3 z-40 h-11 px-2 sm:px-3 rounded-2xl border backdrop-blur-xl shadow-xl flex items-center justify-between gap-1 sm:gap-2 ${glassCls}`}
+      className={`fixed top-2 sm:top-2.5 left-2 sm:left-3 right-2 sm:right-3 z-40 h-11 px-2.5 sm:px-3.5 rounded-xl border backdrop-blur-md flex items-center justify-between gap-1 sm:gap-2 ${glassCls}`}
     >
       {/* Left: Sidebar + Title + Saved Badge */}
       <div className="flex items-center gap-1 sm:gap-2 min-w-0">
@@ -107,12 +107,12 @@ export const TopBar: React.FC<TopBarProps> = ({
         />
 
         <span
-          className={`hidden md:flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full ${
-            isLight ? 'bg-emerald-500/10 text-emerald-700' : 'bg-emerald-500/15 text-emerald-400'
+          className={`hidden md:flex items-center gap-1 text-[11px] ${
+            isLight ? 'text-zinc-500' : 'text-zinc-400'
           }`}
         >
-          <CheckCircle2 className="w-3 h-3" />
-          {savedStatus === 'saving' ? 'Saving...' : 'Saved locally ✓'}
+          <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+          {savedStatus === 'saving' ? 'Saving...' : 'Saved'}
         </span>
       </div>
 

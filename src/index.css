@@ -69,21 +69,21 @@
   margin-top: 0.22rem;
   width: 0.9rem;
   height: 0.9rem;
-  accent-color: #00f0ff;
+  accent-color: #3b82f6;
   cursor: pointer;
 }
 
 .note-editor .callout-box {
   margin: 0.45rem 0;
   padding: 0.5rem 0.7rem;
-  border-left: 3px solid #00f0ff;
+  border-left: 3px solid #3b82f6;
   border-radius: 0.45rem;
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 0.82rem;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 0.84rem;
 }
 
 .note-editor-light .callout-box {
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(0, 0, 0, 0.04);
 }
 
 .note-editor .code-inline {
@@ -91,13 +91,13 @@
   font-size: 0.78rem;
   padding: 0.1rem 0.35rem;
   border-radius: 0.3rem;
-  background: rgba(255, 255, 255, 0.12);
-  color: #67e8f9;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e4e4e7;
 }
 
 .note-editor-light .code-inline {
-  background: rgba(15, 23, 42, 0.08);
-  color: #0e7490;
+  background: rgba(15, 23, 42, 0.07);
+  color: #27272a;
 }
 
 /* Subtle custom scrollbars */
