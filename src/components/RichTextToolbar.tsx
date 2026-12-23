@@ -70,10 +70,8 @@ export const RichTextToolbar: React.FC<RichTextToolbarProps> = ({ isLight, onSyn
   return (
     <div
       onMouseDown={(e) => e.preventDefault()}
-      className={`fixed top-14 sm:top-16 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-16px)] overflow-x-auto flex items-center gap-0.5 px-2 sm:px-2.5 py-1.5 rounded-xl border backdrop-blur-xl shadow-2xl transition-all ${
-        isLight
-          ? 'bg-white/90 border-zinc-200/90 shadow-zinc-900/10'
-          : 'bg-zinc-950/85 border-white/15 shadow-black/70'
+      className={`studio-pop fixed top-[60px] sm:top-[68px] left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-16px)] overflow-x-auto flex items-center gap-0.5 px-2.5 py-1.5 rounded-full border ${
+        isLight ? 'studio-glass-light' : 'studio-glass-dark'
       }`}
     >
       <button title="Heading 1" className={btnCls} onClick={() => exec('formatBlock', 'H1')}>

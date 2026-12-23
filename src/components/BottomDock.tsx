@@ -72,15 +72,12 @@ export const BottomDock: React.FC<BottomDockProps> = ({
   onSendToBackSelected,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
-
-  const glassCls = isLight
-    ? 'bg-white/88 border-zinc-200/90 text-zinc-800 shadow-zinc-900/15'
-    : 'bg-zinc-950/82 border-white/14 text-zinc-100 shadow-black/80';
+  const glassCls = isLight ? 'studio-glass-light' : 'studio-glass-dark';
 
   const tools: { id: ToolId; label: string; key: string; icon: React.ReactNode }[] = [
     { id: 'select', label: 'Select', key: 'V', icon: <MousePointer2 className="w-4 h-4" /> },
     { id: 'text', label: 'Note', key: 'T', icon: <Type className="w-4 h-4" /> },
-    { id: 'pen', label: 'Pen / Chalk', key: 'P', icon: <PenTool className="w-4 h-4" /> },
+    { id: 'pen', label: 'Pen', key: 'P', icon: <PenTool className="w-4 h-4" /> },
     { id: 'highlighter', label: 'Marker', key: 'M', icon: <Highlighter className="w-4 h-4" /> },
     { id: 'shape', label: 'Shapes', key: 'S', icon: <Shapes className="w-4 h-4" /> },
     { id: 'eraser', label: 'Eraser', key: 'E', icon: <Eraser className="w-4 h-4" /> },
@@ -107,7 +104,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
       <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40">
         <button
           onClick={() => setCollapsed(false)}
-          className={`px-3 py-1.5 rounded-full border backdrop-blur-xl shadow-lg flex items-center gap-1.5 text-xs font-medium ${glassCls}`}
+          className={`px-3.5 py-1.5 rounded-full border flex items-center gap-1.5 text-xs font-semibold ${glassCls}`}
         >
           <span>Tools</span>
           <ChevronUp className="w-3.5 h-3.5" />
@@ -121,23 +118,22 @@ export const BottomDock: React.FC<BottomDockProps> = ({
       {/* Contextual Sub-Bar */}
       {(showDrawingControls || activeTool === 'eraser' || (activeTool === 'select' && hasSelection)) && (
         <div
-          className={`px-3 py-2 rounded-2xl border backdrop-blur-xl shadow-xl flex flex-wrap items-center justify-center gap-2.5 text-xs ${glassCls}`}
+          className={`studio-dock-up px-3 py-2 rounded-2xl border flex flex-wrap items-center justify-center gap-2 text-xs max-w-[calc(100vw-16px)] ${glassCls}`}
         >
-          {/* Brush type */}
           {activeTool === 'pen' && (
             <div className="flex items-center gap-1">
               {(
                 [
-                  ['gel', 'Gel Pen'],
+                  ['gel', 'Gel'],
                   ['chalk', 'Chalk'],
                 ] as [BrushType, string][]
               ).map(([bid, label]) => (
                 <button
                   key={bid}
                   onClick={() => onChangeBrush(bid)}
-                  className={`px-2 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+                  className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold transition ${
                     brushType === bid
-                      ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-400/40'
+                      ? 'bg-cyan-400 text-zinc-950'
                       : isLight
                       ? 'hover:bg-zinc-200/70'
                       : 'hover:bg-white/10'
@@ -149,7 +145,6 @@ export const BottomDock: React.FC<BottomDockProps> = ({
             </div>
           )}
 
-          {/* Shape selector */}
           {activeTool === 'shape' && (
             <div className="flex items-center gap-0.5">
               {shapes.map((sh) => (
@@ -157,9 +152,9 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                   key={sh.id}
                   title={sh.label}
                   onClick={() => onChangeShape(sh.id)}
-                  className={`p-1.5 rounded-lg transition-colors ${
+                  className={`p-1.5 rounded-lg transition ${
                     shapeType === sh.id
-                      ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-400/40'
+                      ? 'bg-cyan-400 text-zinc-950'
                       : isLight
                       ? 'hover:bg-zinc-200/70'
                       : 'hover:bg-white/10'
@@ -171,55 +166,54 @@ export const BottomDock: React.FC<BottomDockProps> = ({
             </div>
           )}
 
-          {/* Eraser mode */}
           {activeTool === 'eraser' && (
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => onChangeEraserMode('stroke')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium ${
+                className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold transition ${
                   eraserMode === 'stroke'
-                    ? 'bg-rose-500/20 text-rose-400 border border-rose-400/40'
+                    ? 'bg-rose-500 text-white'
+                    : isLight
+                    ? 'hover:bg-zinc-200/70'
                     : 'hover:bg-white/10'
                 }`}
               >
-                Stroke Eraser
+                Stroke
               </button>
               <button
                 onClick={() => onChangeEraserMode('precision')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium ${
+                className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold transition ${
                   eraserMode === 'precision'
-                    ? 'bg-rose-500/20 text-rose-400 border border-rose-400/40'
+                    ? 'bg-rose-500 text-white'
+                    : isLight
+                    ? 'hover:bg-zinc-200/70'
                     : 'hover:bg-white/10'
                 }`}
               >
-                Precision Eraser
+                Precision
               </button>
               {eraserMode === 'precision' && (
-                <div className="flex items-center gap-1.5 pl-1">
-                  <span className="text-[10px] opacity-60">Size</span>
-                  <input
-                    type="range"
-                    min={4}
-                    max={40}
-                    value={strokeSize}
-                    onChange={(e) => onChangeSize(Number(e.target.value))}
-                    className="w-20 accent-rose-400"
-                  />
-                </div>
+                <input
+                  type="range"
+                  min={4}
+                  max={40}
+                  value={strokeSize}
+                  onChange={(e) => onChangeSize(Number(e.target.value))}
+                  className="w-20 accent-rose-400 ml-1"
+                />
               )}
             </div>
           )}
 
-          {/* Palette + Size + Opacity */}
           {showDrawingControls && (
             <>
               <div className={`w-px h-4 ${isLight ? 'bg-zinc-300' : 'bg-white/15'}`} />
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 flex-wrap justify-center">
                 {BLACKBOARD_PALETTE.map((c) => (
                   <button
                     key={c}
                     onClick={() => onChangeColor(c)}
-                    className={`w-4 h-4 rounded-full border transition-transform hover:scale-115 ${
+                    className={`w-4.5 h-4.5 rounded-full border transition-transform hover:scale-115 ${
                       strokeColor.toLowerCase() === c.toLowerCase()
                         ? 'ring-2 ring-cyan-400 scale-115 border-white'
                         : 'border-white/25'
@@ -228,12 +222,9 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                   />
                 ))}
                 <label
-                  title="Custom HEX Color"
+                  title="Custom Color"
                   className="w-5 h-5 rounded-full border border-white/30 overflow-hidden cursor-pointer ml-0.5 flex items-center justify-center"
-                  style={{
-                    background:
-                      'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)',
-                  }}
+                  style={{ background: 'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)' }}
                 >
                   <input
                     type="color"
@@ -246,31 +237,29 @@ export const BottomDock: React.FC<BottomDockProps> = ({
 
               <div className={`w-px h-4 ${isLight ? 'bg-zinc-300' : 'bg-white/15'}`} />
 
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <div className="flex items-center gap-1" title="Quick Stroke Sizes">
-                  {[2, 4, 8, 16].map((preset) => (
-                    <button
-                      key={preset}
-                      onClick={() => onChangeSize(preset)}
-                      className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
-                        strokeSize === preset
-                          ? 'bg-cyan-500/25 ring-1 ring-cyan-400'
-                          : isLight
-                          ? 'hover:bg-zinc-200/70'
-                          : 'hover:bg-white/10'
-                      }`}
-                    >
-                      <span
-                        className="rounded-full"
-                        style={{
-                          width: Math.max(3, Math.min(14, preset)),
-                          height: Math.max(3, Math.min(14, preset)),
-                          backgroundColor: strokeColor,
-                        }}
-                      />
-                    </button>
-                  ))}
-                </div>
+              <div className="flex items-center gap-1.5">
+                {[2, 4, 8, 16].map((preset) => (
+                  <button
+                    key={preset}
+                    onClick={() => onChangeSize(preset)}
+                    className={`w-6 h-6 rounded-full flex items-center justify-center transition ${
+                      strokeSize === preset
+                        ? 'bg-cyan-500/25 ring-1 ring-cyan-400'
+                        : isLight
+                        ? 'hover:bg-zinc-200/70'
+                        : 'hover:bg-white/10'
+                    }`}
+                  >
+                    <span
+                      className="rounded-full"
+                      style={{
+                        width: Math.max(3, Math.min(14, preset)),
+                        height: Math.max(3, Math.min(14, preset)),
+                        backgroundColor: strokeColor,
+                      }}
+                    />
+                  </button>
+                ))}
                 <input
                   type="range"
                   min={1}
@@ -294,30 +283,29 @@ export const BottomDock: React.FC<BottomDockProps> = ({
             </>
           )}
 
-          {/* Selection Object Controls */}
           {activeTool === 'select' && hasSelection && (
             <div className="flex items-center gap-1">
               <button
                 onClick={onBringToFrontSelected}
-                className="px-2 py-1 rounded-lg hover:bg-white/10 flex items-center gap-1 text-[11px]"
+                className="px-2.5 py-1 rounded-xl hover:bg-white/10 flex items-center gap-1 text-[11px] font-medium"
               >
                 <ArrowUpToLine className="w-3.5 h-3.5" /> Front
               </button>
               <button
                 onClick={onSendToBackSelected}
-                className="px-2 py-1 rounded-lg hover:bg-white/10 flex items-center gap-1 text-[11px]"
+                className="px-2.5 py-1 rounded-xl hover:bg-white/10 flex items-center gap-1 text-[11px] font-medium"
               >
                 <ArrowDownToLine className="w-3.5 h-3.5" /> Back
               </button>
               <button
                 onClick={onDuplicateSelected}
-                className="px-2 py-1 rounded-lg hover:bg-white/10 flex items-center gap-1 text-[11px]"
+                className="px-2.5 py-1 rounded-xl hover:bg-white/10 flex items-center gap-1 text-[11px] font-medium"
               >
                 <Copy className="w-3.5 h-3.5" /> Duplicate
               </button>
               <button
                 onClick={onDeleteSelected}
-                className="px-2 py-1 rounded-lg hover:bg-rose-500/20 text-rose-400 flex items-center gap-1 text-[11px]"
+                className="px-2.5 py-1 rounded-xl hover:bg-rose-500/20 text-rose-400 flex items-center gap-1 text-[11px] font-semibold"
               >
                 <Trash2 className="w-3.5 h-3.5" /> Delete
               </button>
@@ -326,9 +314,9 @@ export const BottomDock: React.FC<BottomDockProps> = ({
         </div>
       )}
 
-      {/* Main Tool Dock */}
+      {/* Floating Pill Main Tool Dock */}
       <div
-        className={`max-w-[calc(100vw-16px)] overflow-x-auto px-1.5 sm:px-2 py-1.5 rounded-2xl border backdrop-blur-2xl shadow-2xl flex items-center gap-0.5 sm:gap-1 ${glassCls}`}
+        className={`max-w-[calc(100vw-16px)] overflow-x-auto px-2 py-1.5 rounded-full border flex items-center gap-0.5 sm:gap-1 ${glassCls}`}
       >
         {tools.map((t) => {
           const active = activeTool === t.id;
@@ -337,29 +325,31 @@ export const BottomDock: React.FC<BottomDockProps> = ({
               key={t.id}
               title={`${t.label} (${t.key})`}
               onClick={() => onSelectTool(t.id)}
-              className={`relative shrink-0 px-2 sm:px-2.5 py-2 rounded-xl flex items-center gap-1.5 text-xs font-medium transition-all ${
+              className={`relative shrink-0 px-2.5 sm:px-3 py-2 rounded-full flex items-center gap-1.5 text-xs font-semibold transition-all active:scale-95 ${
                 active
-                  ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-400/45 shadow-[0_0_16px_rgba(0,240,255,0.2)]'
+                  ? 'bg-cyan-400 text-zinc-950 shadow-[0_4px_18px_rgba(34,211,238,0.42)]'
                   : isLight
-                  ? 'hover:bg-zinc-200/70 text-zinc-700'
-                  : 'hover:bg-white/10 text-zinc-300'
+                  ? 'hover:bg-zinc-900/[0.06] text-zinc-700'
+                  : 'hover:bg-white/[0.09] text-zinc-300'
               }`}
             >
               {t.icon}
               <span className="hidden md:inline text-[11px]">{t.label}</span>
-              <span className="hidden sm:inline text-[9px] opacity-45 font-mono">{t.key}</span>
+              <span className={`hidden sm:inline text-[9px] font-mono ${active ? 'opacity-65' : 'opacity-40'}`}>
+                {t.key}
+              </span>
             </button>
           );
         })}
 
-        <div className={`w-px h-5 mx-0.5 ${isLight ? 'bg-zinc-300' : 'bg-white/12'}`} />
+        <div className={`w-px h-5 mx-0.5 shrink-0 ${isLight ? 'bg-zinc-300' : 'bg-white/15'}`} />
 
         <button
           title="Collapse Dock"
           onClick={() => setCollapsed(true)}
-          className={`p-2 rounded-xl ${isLight ? 'hover:bg-zinc-200/70' : 'hover:bg-white/10'}`}
+          className={`p-2 rounded-full shrink-0 transition ${isLight ? 'hover:bg-zinc-200/70' : 'hover:bg-white/10'}`}
         >
-          <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+          <ChevronDown className="w-3.5 h-3.5 opacity-65" />
         </button>
       </div>
     </div>
