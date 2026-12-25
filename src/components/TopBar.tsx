@@ -11,9 +11,8 @@ import {
   Download,
   ChevronUp,
   ChevronDown,
-  Palette,
+  SlidersHorizontal,
   Grid,
-  CheckCircle2,
   HelpCircle,
   Trash2,
 } from 'lucide-react';
@@ -24,6 +23,7 @@ interface TopBarProps {
   boardName: string;
   themeId: ThemeId;
   gridStyle: GridStyle;
+  zoom: number;
   canUndo: boolean;
   canRedo: boolean;
   savedStatus: 'saved' | 'saving';
@@ -32,6 +32,7 @@ interface TopBarProps {
   onRenameBoard: (name: string) => void;
   onUndo: () => void;
   onRedo: () => void;
+  onResetZoom: () => void;
   onChangeTheme: (theme: ThemeId) => void;
   onChangeGrid: (grid: GridStyle) => void;
   onAddNote: (theme: NoteThemeId) => void;
@@ -46,13 +47,16 @@ export const TopBar: React.FC<TopBarProps> = ({
   boardName,
   themeId,
   gridStyle,
+  zoom,
   canUndo,
   canRedo,
   savedStatus,
+  sidebarOpen,
   onToggleSidebar,
   onRenameBoard,
   onUndo,
   onRedo,
+  onResetZoom,
   onChangeTheme,
   onChangeGrid,
   onAddNote,
@@ -76,21 +80,27 @@ export const TopBar: React.FC<TopBarProps> = ({
   }, [menuOpen]);
 
   const glassCls = isLight ? 'studio-glass-light' : 'studio-glass-dark';
+  const dividerCls = isLight ? 'bg-slate-900/[0.08]' : 'bg-white/[0.08]';
+  const iconHoverCls = isLight
+    ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-900/[0.05]'
+    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.07]';
+  const menuItemCls = isLight
+    ? 'hover:bg-slate-900/[0.05] text-slate-700 hover:text-slate-950'
+    : 'hover:bg-white/[0.06] text-zinc-200 hover:text-white';
 
-  const btnCls = `p-1.5 rounded-xl transition-all active:scale-95 flex items-center gap-1.5 text-xs font-medium ${
-    isLight ? 'hover:bg-zinc-900/[0.06] text-zinc-700' : 'hover:bg-white/[0.09] text-zinc-300 hover:text-white'
-  }`;
+  const btnCls = `h-8 px-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 text-xs font-medium active:scale-[0.97] ${iconHoverCls}`;
+  const iconBtnCls = `w-8 h-8 rounded-lg transition-colors flex items-center justify-center active:scale-[0.97] ${iconHoverCls}`;
 
   if (collapsed) {
     return (
-      <div className="fixed top-3 left-1/2 -translate-x-1/2 z-40">
+      <div className="fixed studio-safe-top left-1/2 -translate-x-1/2 z-40">
         <button
           onClick={() => setCollapsed(false)}
-          className={`px-3.5 py-1.5 rounded-full border flex items-center gap-2 text-xs font-semibold transition hover:scale-[1.02] ${glassCls}`}
+          className={`h-9 px-3 rounded-full border flex items-center gap-2 text-xs font-medium transition hover:opacity-95 ${glassCls}`}
         >
-          <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#5290ff]" />
           <span className="max-w-[160px] truncate">{boardName}</span>
-          <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+          <ChevronDown className="w-3.5 h-3.5 opacity-60" />
         </button>
       </div>
     );
@@ -103,108 +113,164 @@ export const TopBar: React.FC<TopBarProps> = ({
       )}
 
       <header
-        className={`fixed top-2.5 sm:top-3 left-2 sm:left-3 right-2 sm:right-3 z-40 h-12 px-2.5 sm:px-3.5 rounded-2xl border flex items-center justify-between gap-1.5 sm:gap-2.5 ${glassCls}`}
+        className={`fixed studio-safe-top left-2.5 sm:left-3 right-2.5 sm:right-3 z-40 h-11 px-2 sm:px-2.5 rounded-xl border flex items-center justify-between gap-1.5 ${glassCls}`}
       >
-        {/* Left: Sidebar + Brand Mark + Title + Live Save Status */}
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-          <button title="Notebooks & Boards" onClick={onToggleSidebar} className={btnCls}>
-            <PanelLeft className="w-4 h-4" />
+        {/* Left: Board Switcher, Minimal Mark, Title, Save Indicator */}
+        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
+          <button
+            title="Boards & Notebooks"
+            aria-label="Toggle boards sidebar"
+            onClick={onToggleSidebar}
+            className={`${iconBtnCls} ${
+              sidebarOpen
+                ? isLight
+                  ? 'bg-[#5290ff]/12 text-[#3a75e0]'
+                  : 'bg-[#5290ff]/16 text-[#7aaaff]'
+                : ''
+            }`}
+          >
+            <PanelLeft className="w-4 h-4" strokeWidth={1.75} />
           </button>
 
+          <div className={`hidden sm:block w-px h-4 mx-0.5 ${dividerCls}`} />
+
+          {/* Minimal Geometric Brand Mark */}
           <div
-            className="hidden sm:flex w-7 h-7 rounded-lg items-center justify-center font-bold text-[11px] text-zinc-950 shrink-0 shadow-[0_0_16px_rgba(34,211,238,0.35)]"
-            style={{ background: 'linear-gradient(135deg, #22d3ee, #a78bfa)' }}
+            className={`hidden sm:flex w-6 h-6 rounded-md items-center justify-center shrink-0 ${
+              isLight ? 'bg-slate-900 text-white' : 'bg-white/[0.08] text-[#7aaaff]'
+            }`}
+            aria-hidden="true"
           >
-            OB
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="5.5" height="5.5" rx="1.4" stroke="currentColor" strokeWidth="1.6" />
+              <rect x="8.5" y="8.5" width="5.5" height="5.5" rx="1.4" fill="currentColor" opacity="0.85" />
+              <path d="M9.5 4.75H12.25V7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.65" />
+            </svg>
           </div>
 
           <input
             type="text"
             value={boardName}
+            aria-label="Board title"
             onChange={(e) => onRenameBoard(e.target.value)}
-            className={`bg-transparent text-xs sm:text-sm font-semibold outline-none w-24 sm:w-44 truncate px-1.5 py-1 rounded-lg transition ${
-              isLight ? 'hover:bg-black/5 focus:bg-black/5' : 'hover:bg-white/[0.06] focus:bg-white/[0.08]'
+            className={`bg-transparent text-[13px] font-medium tracking-[-0.01em] outline-none w-24 sm:w-40 md:w-48 truncate px-1.5 py-1 rounded-md transition-colors ${
+              isLight
+                ? 'text-slate-900 hover:bg-slate-900/[0.04] focus:bg-slate-900/[0.05]'
+                : 'text-zinc-100 hover:bg-white/[0.05] focus:bg-white/[0.06]'
             }`}
-            style={{ fontFamily: "'Plus Jakarta Sans', Inter, sans-serif" }}
           />
 
           <span
-            className={`hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium ${
-              isLight ? 'bg-emerald-500/10 text-emerald-700' : 'bg-emerald-500/12 text-emerald-300'
-            }`}
+            title={savedStatus === 'saving' ? 'Saving locally…' : 'Saved locally'}
+            className="hidden md:flex items-center gap-1.5 pl-1 pr-1 text-[11px] opacity-55 shrink-0"
           >
-            <CheckCircle2 className={`w-3 h-3 ${savedStatus === 'saving' ? 'animate-pulse text-amber-400' : ''}`} />
-            {savedStatus === 'saving' ? 'Saving' : 'Saved'}
+            <span
+              className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                savedStatus === 'saving' ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'
+              }`}
+            />
+            <span className="hidden lg:inline">{savedStatus === 'saving' ? 'Saving' : 'Saved'}</span>
           </span>
         </div>
 
-        {/* Center: Undo/Redo Capsule + Theme/Grid + +Note Split Button */}
-        <div className="flex items-center gap-1 sm:gap-1.5">
-          <div
-            className={`flex items-center p-0.5 rounded-xl border ${
-              isLight ? 'bg-zinc-100/80 border-zinc-200' : 'bg-white/[0.04] border-white/[0.08]'
-            }`}
+        {/* Center: Undo / Redo */}
+        <div className="hidden sm:flex items-center gap-0.5">
+          <button
+            title="Undo (Ctrl+Z)"
+            aria-label="Undo"
+            disabled={!canUndo}
+            onClick={onUndo}
+            className={`${iconBtnCls} ${!canUndo ? 'opacity-28 pointer-events-none' : ''}`}
           >
+            <Undo2 className="w-[15px] h-[15px]" strokeWidth={1.75} />
+          </button>
+          <button
+            title="Redo (Ctrl+Y)"
+            aria-label="Redo"
+            disabled={!canRedo}
+            onClick={onRedo}
+            className={`${iconBtnCls} ${!canRedo ? 'opacity-28 pointer-events-none' : ''}`}
+          >
+            <Redo2 className="w-[15px] h-[15px]" strokeWidth={1.75} />
+          </button>
+        </div>
+
+        {/* Right: Mobile Undo/Redo, Zoom, Theme/Grid, +Note, Export, Help, Collapse */}
+        <div className="flex items-center gap-1">
+          <div className="flex sm:hidden items-center">
             <button
-              title="Undo (Ctrl+Z)"
+              title="Undo"
+              aria-label="Undo"
               disabled={!canUndo}
               onClick={onUndo}
-              className={`${btnCls} !p-1.5 ${!canUndo ? 'opacity-30 pointer-events-none' : ''}`}
+              className={`${iconBtnCls} !w-7 !h-7 ${!canUndo ? 'opacity-28 pointer-events-none' : ''}`}
             >
-              <Undo2 className="w-3.5 h-3.5" />
+              <Undo2 className="w-3.5 h-3.5" strokeWidth={1.75} />
             </button>
             <button
-              title="Redo (Ctrl+Y)"
+              title="Redo"
+              aria-label="Redo"
               disabled={!canRedo}
               onClick={onRedo}
-              className={`${btnCls} !p-1.5 ${!canRedo ? 'opacity-30 pointer-events-none' : ''}`}
+              className={`${iconBtnCls} !w-7 !h-7 ${!canRedo ? 'opacity-28 pointer-events-none' : ''}`}
             >
-              <Redo2 className="w-3.5 h-3.5" />
+              <Redo2 className="w-3.5 h-3.5" strokeWidth={1.75} />
             </button>
           </div>
+
+          <button
+            title="Reset zoom to 100%"
+            onClick={onResetZoom}
+            className={`hidden lg:flex h-8 px-2 rounded-lg items-center font-mono text-[11px] tabular-nums transition-colors ${iconHoverCls}`}
+          >
+            {Math.round(zoom * 100)}%
+          </button>
 
           {/* Theme & Grid Popover */}
           <div className="relative">
             <button
-              title="Board Theme & Grid"
+              title="Canvas theme & grid"
+              aria-label="Canvas theme and grid"
               onClick={() => setMenuOpen(menuOpen === 'theme' ? 'none' : 'theme')}
-              className={`${btnCls} border ${
+              className={`${iconBtnCls} ${
                 menuOpen === 'theme'
-                  ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-400'
-                  : isLight
-                  ? 'border-zinc-200'
-                  : 'border-white/[0.08]'
+                  ? isLight
+                    ? 'bg-slate-900/[0.07] text-slate-950'
+                    : 'bg-white/[0.1] text-white'
+                  : ''
               }`}
             >
-              <Palette className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="hidden sm:inline">Theme</span>
+              <SlidersHorizontal className="w-[15px] h-[15px]" strokeWidth={1.75} />
             </button>
 
             {menuOpen === 'theme' && (
               <div
-                className={`studio-pop absolute left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 top-11 w-64 p-3.5 rounded-2xl border space-y-3.5 ${glassCls}`}
+                className={`studio-pop absolute right-0 top-10 w-60 p-3 rounded-xl border space-y-3 ${glassCls}`}
               >
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest opacity-55 mb-2">
-                    Surface Theme
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.08em] opacity-50 mb-1.5 px-0.5">
+                    Canvas
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-2 gap-1">
                     {(Object.keys(BOARD_THEMES) as ThemeId[]).map((tid) => {
                       const t = BOARD_THEMES[tid];
+                      const active = themeId === tid;
                       return (
                         <button
                           key={tid}
                           onClick={() => onChangeTheme(tid)}
-                          className={`px-2.5 py-2 rounded-xl border text-[11px] font-semibold flex items-center gap-2 transition ${
-                            themeId === tid
-                              ? 'border-cyan-400 bg-cyan-500/12 ring-1 ring-cyan-400/40'
+                          className={`px-2 py-1.5 rounded-lg border text-[11px] font-medium flex items-center gap-2 transition-colors ${
+                            active
+                              ? 'border-[#5290ff]/60 bg-[#5290ff]/12 text-[#5290ff]'
                               : isLight
-                              ? 'border-zinc-200 hover:bg-zinc-100'
-                              : 'border-white/10 hover:bg-white/[0.06]'
+                              ? 'border-transparent hover:bg-slate-900/[0.04] text-slate-700'
+                              : 'border-transparent hover:bg-white/[0.06] text-zinc-300'
                           }`}
                         >
                           <span
-                            className="w-3.5 h-3.5 rounded-full border border-white/30 shrink-0 shadow-sm"
+                            className={`w-3 h-3 rounded-full shrink-0 border ${
+                              t.isLight ? 'border-slate-300' : 'border-white/20'
+                            }`}
                             style={{ backgroundColor: t.bg }}
                           />
                           <span className="truncate">{t.name}</span>
@@ -215,14 +281,14 @@ export const TopBar: React.FC<TopBarProps> = ({
                 </div>
 
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-widest opacity-55 mb-2 flex items-center gap-1.5">
-                    <Grid className="w-3 h-3" /> Grid Style
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.08em] opacity-50 mb-1.5 px-0.5 flex items-center gap-1">
+                    <Grid className="w-3 h-3" /> Grid
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-2 gap-1">
                     {(
                       [
-                        ['solid', 'Solid'],
-                        ['dots', 'Dot Grid'],
+                        ['solid', 'Plain'],
+                        ['dots', 'Dots'],
                         ['graph', 'Graph'],
                         ['ruled', 'Ruled'],
                       ] as [GridStyle, string][]
@@ -230,12 +296,12 @@ export const TopBar: React.FC<TopBarProps> = ({
                       <button
                         key={gid}
                         onClick={() => onChangeGrid(gid)}
-                        className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition ${
+                        className={`px-2 py-1.5 rounded-lg border text-[11px] font-medium transition-colors ${
                           gridStyle === gid
-                            ? 'border-cyan-400 bg-cyan-500/15 text-cyan-400'
+                            ? 'border-[#5290ff]/60 bg-[#5290ff]/12 text-[#5290ff]'
                             : isLight
-                            ? 'border-zinc-200 hover:bg-zinc-100'
-                            : 'border-white/10 hover:bg-white/[0.06]'
+                            ? 'border-transparent hover:bg-slate-900/[0.04] text-slate-700'
+                            : 'border-transparent hover:bg-white/[0.06] text-zinc-300'
                         }`}
                       >
                         {label}
@@ -244,15 +310,19 @@ export const TopBar: React.FC<TopBarProps> = ({
                   </div>
                 </div>
 
-                <div className={`pt-2.5 border-t ${isLight ? 'border-zinc-200' : 'border-white/10'}`}>
+                <div className={`pt-2 border-t ${isLight ? 'border-slate-900/[0.08]' : 'border-white/[0.08]'}`}>
                   <button
                     onClick={() => {
                       setMenuOpen('none');
                       onClearBoard();
                     }}
-                    className="w-full py-2 px-2.5 rounded-xl text-[11px] font-semibold text-rose-400 hover:bg-rose-500/15 flex items-center justify-center gap-1.5 transition"
+                    className={`w-full py-1.5 px-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors ${
+                      isLight
+                        ? 'text-rose-600 hover:bg-rose-500/[0.08]'
+                        : 'text-rose-400 hover:bg-rose-500/[0.12]'
+                    }`}
                   >
-                    <Trash2 className="w-3.5 h-3.5" /> Clear Entire Board
+                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} /> Clear board
                   </button>
                 </div>
               </div>
@@ -262,26 +332,27 @@ export const TopBar: React.FC<TopBarProps> = ({
           {/* + Note Split Action */}
           <div className="relative flex items-center">
             <button
-              title="Add Note (or double-click canvas)"
+              title="New Note (or double-click canvas)"
               onClick={() => {
                 onAddNote('cyan');
                 setMenuOpen('none');
               }}
-              className="px-2.5 py-1.5 rounded-l-xl bg-cyan-400 hover:bg-cyan-300 text-zinc-950 text-xs font-bold flex items-center gap-1 transition active:scale-95 shadow-[0_4px_16px_rgba(34,211,238,0.28)]"
+              className="h-8 pl-2.5 pr-2 rounded-l-lg bg-[#5290ff] hover:bg-[#649cff] text-white text-xs font-medium flex items-center gap-1 transition-colors active:scale-[0.98]"
             >
-              <Plus className="w-3.5 h-3.5 stroke-[2.6]" />
+              <Plus className="w-3.5 h-3.5" strokeWidth={2.25} />
               <span className="hidden sm:inline">Note</span>
             </button>
             <button
-              title="Pick Note Color"
+              title="Pick note color"
+              aria-label="Pick note color"
               onClick={() => setMenuOpen(menuOpen === 'note' ? 'none' : 'note')}
-              className="px-1.5 py-1.5 rounded-r-xl bg-cyan-500 hover:bg-cyan-400 text-zinc-950 border-l border-zinc-950/20 transition flex items-center"
+              className="h-8 px-1.5 rounded-r-lg bg-[#5290ff] hover:bg-[#649cff] text-white/90 border-l border-white/20 transition-colors flex items-center"
             >
-              <ChevronDown className="w-3.5 h-3.5" />
+              <ChevronDown className="w-3 h-3" />
             </button>
 
             {menuOpen === 'note' && (
-              <div className={`studio-pop absolute right-0 top-11 w-64 p-2 rounded-2xl border space-y-1 ${glassCls}`}>
+              <div className={`studio-pop absolute right-0 top-10 w-56 p-1.5 rounded-xl border space-y-0.5 ${glassCls}`}>
                 {(Object.keys(NOTE_THEMES) as NoteThemeId[]).map((ntid) => {
                   const nt = NOTE_THEMES[ntid];
                   return (
@@ -291,17 +362,15 @@ export const TopBar: React.FC<TopBarProps> = ({
                         onAddNote(ntid);
                         setMenuOpen('none');
                       }}
-                      className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-left transition ${
-                        isLight ? 'hover:bg-zinc-100' : 'hover:bg-white/[0.08]'
-                      }`}
+                      className={`w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2.5 text-left transition-colors ${menuItemCls}`}
                     >
                       <span
-                        className="w-3.5 h-3.5 rounded-full shrink-0"
-                        style={{ backgroundColor: nt.accent, boxShadow: `0 0 10px ${nt.accent}` }}
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: nt.accent }}
                       />
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold">{nt.label}</div>
-                        <div className="text-[10px] opacity-60 truncate">{nt.role}</div>
+                        <div className="text-xs font-medium leading-tight">{nt.label}</div>
+                        <div className="text-[10px] opacity-55 truncate">{nt.role}</div>
                       </div>
                     </button>
                   );
@@ -309,121 +378,137 @@ export const TopBar: React.FC<TopBarProps> = ({
               </div>
             )}
           </div>
-        </div>
 
-        {/* Right: Export + Help + Collapse */}
-        <div className="flex items-center gap-1">
+          <div className={`hidden sm:block w-px h-4 mx-0.5 ${dividerCls}`} />
+
+          {/* Export Menu */}
           <div className="relative">
             <button
-              title="Copy & Export"
+              title="Export & copy"
+              aria-label="Export and copy"
               onClick={() => setMenuOpen(menuOpen === 'export' ? 'none' : 'export')}
-              className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 ${
+              className={`${btnCls} ${
                 menuOpen === 'export'
-                  ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-400'
-                  : isLight
-                  ? 'border-zinc-200 hover:bg-zinc-100'
-                  : 'border-white/[0.1] hover:bg-white/[0.08]'
+                  ? isLight
+                    ? 'bg-slate-900/[0.07] text-slate-950'
+                    : 'bg-white/[0.1] text-white'
+                  : ''
               }`}
             >
-              <Share2 className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="hidden sm:inline">Export</span>
+              <Share2 className="w-[15px] h-[15px]" strokeWidth={1.75} />
+              <span className="hidden md:inline">Export</span>
             </button>
 
             {menuOpen === 'export' && (
-              <div className={`studio-pop absolute right-0 top-11 w-64 p-2 rounded-2xl border space-y-1 ${glassCls}`}>
+              <div className={`studio-pop absolute right-0 top-10 w-56 p-1.5 rounded-xl border space-y-0.5 ${glassCls}`}>
                 <button
                   onClick={() => {
                     onCopyMarkdown();
                     setMenuOpen('none');
                   }}
-                  className={`w-full px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2.5 ${
-                    isLight ? 'hover:bg-zinc-100' : 'hover:bg-white/[0.08]'
-                  }`}
+                  className={`w-full px-2.5 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${menuItemCls}`}
                 >
-                  <ClipboardCopy className="w-4 h-4 text-cyan-400" />
-                  Copy Notes (Markdown)
+                  <ClipboardCopy className="w-3.5 h-3.5 opacity-70" strokeWidth={1.75} />
+                  Copy notes (Markdown)
                 </button>
                 <button
                   onClick={() => {
                     onCopyImage();
                     setMenuOpen('none');
                   }}
-                  className={`w-full px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2.5 ${
-                    isLight ? 'hover:bg-zinc-100' : 'hover:bg-white/[0.08]'
-                  }`}
+                  className={`w-full px-2.5 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${menuItemCls}`}
                 >
-                  <ImageIcon className="w-4 h-4 text-amber-400" />
-                  Copy Board Image (PNG)
+                  <ImageIcon className="w-3.5 h-3.5 opacity-70" strokeWidth={1.75} />
+                  Copy board image
                 </button>
 
-                <div className={`h-px my-1 ${isLight ? 'bg-zinc-200' : 'bg-white/10'}`} />
+                <div className={`h-px my-1 ${dividerCls}`} />
 
                 <button
                   onClick={() => {
                     onExportPDF('dark');
                     setMenuOpen('none');
                   }}
-                  className={`w-full px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2.5 ${
-                    isLight ? 'hover:bg-zinc-100' : 'hover:bg-white/[0.08]'
-                  }`}
+                  className={`w-full px-2.5 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${menuItemCls}`}
                 >
-                  <FileText className="w-4 h-4 text-violet-400" />
-                  Export PDF (Dark Board)
+                  <FileText className="w-3.5 h-3.5 opacity-70" strokeWidth={1.75} />
+                  Export PDF (Dark)
                 </button>
                 <button
                   onClick={() => {
                     onExportPDF('light');
                     setMenuOpen('none');
                   }}
-                  className={`w-full px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2.5 ${
-                    isLight ? 'hover:bg-zinc-100' : 'hover:bg-white/[0.08]'
-                  }`}
+                  className={`w-full px-2.5 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${menuItemCls}`}
                 >
-                  <FileText className="w-4 h-4 text-emerald-400" />
-                  Export PDF (Print Light)
+                  <FileText className="w-3.5 h-3.5 opacity-70" strokeWidth={1.75} />
+                  Export PDF (Light)
                 </button>
                 <button
                   onClick={() => {
                     onExportPNG();
                     setMenuOpen('none');
                   }}
-                  className={`w-full px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2.5 ${
-                    isLight ? 'hover:bg-zinc-100' : 'hover:bg-white/[0.08]'
-                  }`}
+                  className={`w-full px-2.5 py-2 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors ${menuItemCls}`}
                 >
-                  <Download className="w-4 h-4 text-pink-400" />
-                  Export High-Res PNG
+                  <Download className="w-3.5 h-3.5 opacity-70" strokeWidth={1.75} />
+                  Download PNG (2×)
                 </button>
               </div>
             )}
           </div>
 
+          {/* Shortcuts Popover */}
           <div className="relative">
             <button
-              title="Quick Guide & Shortcuts"
+              title="Keyboard shortcuts"
+              aria-label="Keyboard shortcuts"
               onClick={() => setMenuOpen(menuOpen === 'help' ? 'none' : 'help')}
-              className={btnCls}
+              className={iconBtnCls}
             >
-              <HelpCircle className="w-4 h-4 opacity-75" />
+              <HelpCircle className="w-[15px] h-[15px]" strokeWidth={1.75} />
             </button>
 
             {menuOpen === 'help' && (
-              <div className={`studio-pop absolute right-0 top-11 w-64 p-3.5 rounded-2xl border space-y-2 text-xs ${glassCls}`}>
-                <div className="font-bold text-cyan-400">Shortcuts &amp; Gestures</div>
-                <ul className="space-y-1.5 text-[11px] opacity-85">
-                  <li><strong>Double-click</strong> empty space → New Note</li>
-                  <li><strong>Space+drag / Right-drag</strong> → Pan board</li>
-                  <li><strong>Scroll / Pinch</strong> → Zoom 10%–400%</li>
-                  <li><strong>P</strong> Pen • <strong>M</strong> Marker • <strong>S</strong> Shapes</li>
-                  <li><strong>E</strong> Eraser • <strong>V</strong> Select • <strong>L</strong> Laser</li>
-                  <li><strong>Ctrl+Z / Ctrl+Y</strong> → Undo / Redo</li>
-                </ul>
+              <div className={`studio-pop absolute right-0 top-10 w-64 p-3.5 rounded-xl border space-y-2.5 text-xs ${glassCls}`}>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.07em] opacity-55">
+                  Shortcuts
+                </div>
+                <div className="space-y-1.5 text-[11px]">
+                  {[
+                    ['New note', 'Double-click'],
+                    ['Pan canvas', 'Space + Drag'],
+                    ['Zoom', 'Scroll / Pinch'],
+                    ['Tools', 'V T P M S E H L'],
+                    ['Undo / Redo', 'Ctrl+Z / Ctrl+Y'],
+                    ['Duplicate', 'Ctrl+D'],
+                    ['Delete selection', 'Del'],
+                  ].map(([label, kbd]) => (
+                    <div key={label} className="flex items-center justify-between gap-2">
+                      <span className="opacity-75">{label}</span>
+                      <kbd
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${
+                          isLight
+                            ? 'bg-slate-100 border-slate-200 text-slate-700'
+                            : 'bg-white/[0.06] border-white/[0.08] text-zinc-300'
+                        }`}
+                      >
+                        {kbd}
+                      </kbd>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
 
-          <button title="Collapse Top Bar" onClick={() => setCollapsed(true)} className={`${btnCls} hidden sm:flex`}>
-            <ChevronUp className="w-4 h-4" />
+          <button
+            title="Hide top bar"
+            aria-label="Hide top bar"
+            onClick={() => setCollapsed(true)}
+            className={`${iconBtnCls} hidden sm:flex`}
+          >
+            <ChevronUp className="w-[15px] h-[15px]" strokeWidth={1.75} />
           </button>
         </div>
       </header>

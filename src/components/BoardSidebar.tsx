@@ -9,7 +9,6 @@ import {
   X,
   Edit3,
   Check,
-  Layers,
 } from 'lucide-react';
 import { BOARD_TAG_COLORS } from '../constants/themes';
 import type { Board } from '../types/board';
@@ -75,78 +74,82 @@ export const BoardSidebar: React.FC<BoardSidebarProps> = ({
     setEditingId(null);
   };
 
+  const dividerCls = isLight ? 'border-slate-900/[0.08]' : 'border-white/[0.08]';
+  const subtleBtnCls = isLight
+    ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-900/[0.05]'
+    : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.07]';
+
   return (
     <aside
-      className={`studio-slide-left fixed left-2 sm:left-3 top-[60px] sm:top-[68px] bottom-3 w-[calc(100vw-16px)] sm:w-76 z-50 rounded-2xl border flex flex-col overflow-hidden ${
+      aria-label="Boards"
+      className={`studio-slide-left fixed left-2.5 sm:left-3 top-[62px] bottom-3 w-[calc(100vw-20px)] sm:w-[272px] z-50 rounded-2xl border flex flex-col overflow-hidden ${
         isLight ? 'studio-glass-light' : 'studio-glass-dark'
       }`}
     >
       {/* Header */}
-      <div
-        className={`px-4 py-3.5 border-b flex items-center justify-between ${
-          isLight ? 'border-zinc-200' : 'border-white/10'
-        }`}
-      >
+      <div className={`px-3.5 py-2.5 border-b flex items-center justify-between ${dividerCls}`}>
         <div className="flex items-center gap-2">
-          <Layers className="w-4 h-4 text-cyan-400" />
-          <span className="text-xs font-bold uppercase tracking-wider opacity-85">
-            Boards ({boards.length})
-          </span>
+          <span className="text-xs font-semibold tracking-[-0.01em]">Boards</span>
+          <span className="text-[10px] font-mono opacity-45">{boards.length}</span>
         </div>
         <button
           onClick={onClose}
-          className={`p-1.5 rounded-lg transition ${isLight ? 'hover:bg-zinc-200' : 'hover:bg-white/10'}`}
+          aria-label="Close boards sidebar"
+          className={`w-6 h-6 rounded-md flex items-center justify-center transition-colors ${subtleBtnCls}`}
         >
-          <X className="w-4 h-4" />
+          <X className="w-3.5 h-3.5" />
         </button>
       </div>
 
       {/* Search + New Board */}
-      <div className="p-3 space-y-2.5">
+      <div className="p-2.5 space-y-2">
         <div
-          className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs ${
+          className={`h-8 flex items-center gap-2 px-2.5 rounded-lg border text-xs ${
             isLight
-              ? 'bg-zinc-100 border-zinc-200 text-zinc-800'
-              : 'bg-white/[0.04] border-white/[0.09] text-zinc-200'
+              ? 'bg-slate-900/[0.03] border-slate-900/[0.07] text-slate-800'
+              : 'bg-white/[0.03] border-white/[0.07] text-zinc-200'
           }`}
         >
-          <Search className="w-3.5 h-3.5 opacity-50 shrink-0" />
+          <Search className="w-3.5 h-3.5 opacity-40 shrink-0" strokeWidth={1.75} />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search boards & notes..."
-            className="bg-transparent outline-none flex-1 min-w-0"
+            placeholder="Search boards & notes…"
+            className="bg-transparent outline-none flex-1 min-w-0 placeholder:opacity-45"
           />
         </div>
 
         <button
           onClick={onCreateBoard}
-          className="w-full py-2.5 px-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-zinc-950 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-[0.98] shadow-[0_6px_18px_rgba(34,211,238,0.28)]"
+          className="w-full h-8 px-3 rounded-lg bg-[#5290ff] hover:bg-[#649cff] text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
         >
-          <Plus className="w-4 h-4 stroke-[2.5]" /> New Canvas Board
+          <Plus className="w-3.5 h-3.5" strokeWidth={2.25} /> New board
         </button>
       </div>
 
       {/* Board List */}
-      <div className="flex-1 overflow-y-auto px-2.5 pb-2 space-y-1.5">
+      <div className="flex-1 overflow-y-auto px-2 pb-2 space-y-0.5">
+        {filtered.length === 0 && (
+          <div className="px-3 py-6 text-center text-xs opacity-45">No matching boards</div>
+        )}
         {filtered.map((b) => {
           const isActive = b.id === activeBoardId;
           return (
             <div
               key={b.id}
               onClick={() => onSelectBoard(b.id)}
-              className={`group p-3 rounded-xl border cursor-pointer transition-all ${
+              className={`group px-2.5 py-2 rounded-lg cursor-pointer transition-colors ${
                 isActive
                   ? isLight
-                    ? 'bg-cyan-50 border-cyan-400/70 shadow-sm'
-                    : 'bg-cyan-500/12 border-cyan-400/50 shadow-sm'
+                    ? 'bg-[#5290ff]/10 text-slate-950'
+                    : 'bg-[#5290ff]/14 text-white'
                   : isLight
-                  ? 'border-transparent hover:bg-zinc-100'
-                  : 'border-transparent hover:bg-white/[0.05]'
+                  ? 'hover:bg-slate-900/[0.04] text-slate-700'
+                  : 'hover:bg-white/[0.05] text-zinc-300'
               }`}
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <button
                   title="Cycle color tag"
                   onClick={(e) => {
@@ -154,8 +157,8 @@ export const BoardSidebar: React.FC<BoardSidebarProps> = ({
                     const idx = BOARD_TAG_COLORS.indexOf(b.tagColor);
                     onTagBoard(b.id, BOARD_TAG_COLORS[(idx + 1) % BOARD_TAG_COLORS.length]);
                   }}
-                  className="w-3 h-3 rounded-full shrink-0 hover:scale-125 transition-transform shadow-sm"
-                  style={{ backgroundColor: b.tagColor, boxShadow: `0 0 8px ${b.tagColor}66` }}
+                  className="w-2.5 h-2.5 rounded-full shrink-0 hover:scale-125 transition-transform"
+                  style={{ backgroundColor: b.tagColor }}
                 />
 
                 {editingId === b.id ? (
@@ -168,29 +171,29 @@ export const BoardSidebar: React.FC<BoardSidebarProps> = ({
                         if (e.key === 'Enter') commitRename(b.id);
                         if (e.key === 'Escape') setEditingId(null);
                       }}
-                      className={`flex-1 min-w-0 text-xs px-2 py-0.5 rounded-lg outline-none border ${
-                        isLight ? 'bg-white border-zinc-300' : 'bg-zinc-900 border-white/25'
+                      className={`flex-1 min-w-0 text-xs px-1.5 py-0.5 rounded outline-none border ${
+                        isLight ? 'bg-white border-slate-300' : 'bg-zinc-900 border-white/20'
                       }`}
                     />
                     <button
                       onClick={() => commitRename(b.id)}
-                      className="p-1 text-emerald-400 hover:bg-emerald-500/20 rounded-lg"
+                      className="p-1 text-emerald-500 hover:bg-emerald-500/15 rounded"
                     >
-                      <Check className="w-3.5 h-3.5" />
+                      <Check className="w-3 h-3" />
                     </button>
                   </div>
                 ) : (
-                  <span className="flex-1 text-xs font-semibold truncate">{b.name}</span>
+                  <span className="flex-1 text-xs font-medium truncate">{b.name}</span>
                 )}
 
-                <div className="flex items-center gap-0.5 opacity-75 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                <div className="flex items-center gap-0.5 opacity-60 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                   <button
                     title="Rename"
                     onClick={(e) => {
                       e.stopPropagation();
                       startRename(b);
                     }}
-                    className="p-1 rounded-lg hover:bg-white/10"
+                    className={`p-1 rounded ${subtleBtnCls}`}
                   >
                     <Edit3 className="w-3 h-3" />
                   </button>
@@ -200,28 +203,32 @@ export const BoardSidebar: React.FC<BoardSidebarProps> = ({
                       e.stopPropagation();
                       onDuplicateBoard(b.id);
                     }}
-                    className="p-1 rounded-lg hover:bg-white/10"
+                    className={`p-1 rounded ${subtleBtnCls}`}
                   >
                     <Copy className="w-3 h-3" />
                   </button>
                   {boards.length > 1 && (
                     <button
-                      title="Delete Board"
+                      title="Delete board"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (window.confirm(`Delete "${b.name}"?`)) onDeleteBoard(b.id);
                       }}
-                      className="p-1 rounded-lg hover:bg-rose-500/20 hover:text-rose-400"
+                      className={`p-1 rounded transition-colors ${
+                        isLight
+                          ? 'hover:bg-rose-500/12 hover:text-rose-600'
+                          : 'hover:bg-rose-500/15 hover:text-rose-400'
+                      }`}
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
                   )}
                 </div>
               </div>
-              <div className="mt-1.5 pl-5 text-[10px] opacity-55 flex items-center gap-2 font-medium">
+              <div className="mt-1 pl-[18px] text-[10px] opacity-45 flex items-center gap-1.5 font-mono">
                 <span>{b.notes.length} note{b.notes.length === 1 ? '' : 's'}</span>
-                <span>•</span>
-                <span>{b.elements.length} stroke{b.elements.length === 1 ? '' : 's'}</span>
+                <span>·</span>
+                <span>{b.elements.length} el</span>
               </div>
             </div>
           );
@@ -229,30 +236,26 @@ export const BoardSidebar: React.FC<BoardSidebarProps> = ({
       </div>
 
       {/* Offline Backup Footer */}
-      <div
-        className={`p-3 border-t grid grid-cols-2 gap-2 ${
-          isLight ? 'border-zinc-200' : 'border-white/10'
-        }`}
-      >
+      <div className={`p-2.5 border-t grid grid-cols-2 gap-1.5 ${dividerCls}`}>
         <button
           onClick={onExportJSON}
-          className={`py-2 px-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1.5 border transition ${
+          className={`h-8 px-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 border transition-colors ${
             isLight
-              ? 'border-zinc-200 hover:bg-zinc-100'
-              : 'border-white/10 hover:bg-white/[0.08]'
+              ? 'border-slate-900/[0.08] hover:bg-slate-900/[0.04] text-slate-700'
+              : 'border-white/[0.08] hover:bg-white/[0.05] text-zinc-300'
           }`}
         >
-          <Download className="w-3.5 h-3.5" /> Backup
+          <Download className="w-3.5 h-3.5 opacity-65" strokeWidth={1.75} /> Backup
         </button>
         <button
           onClick={() => fileInputRef.current?.click()}
-          className={`py-2 px-2 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1.5 border transition ${
+          className={`h-8 px-2 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 border transition-colors ${
             isLight
-              ? 'border-zinc-200 hover:bg-zinc-100'
-              : 'border-white/10 hover:bg-white/[0.08]'
+              ? 'border-slate-900/[0.08] hover:bg-slate-900/[0.04] text-slate-700'
+              : 'border-white/[0.08] hover:bg-white/[0.05] text-zinc-300'
           }`}
         >
-          <Upload className="w-3.5 h-3.5" /> Restore
+          <Upload className="w-3.5 h-3.5 opacity-65" strokeWidth={1.75} /> Restore
         </button>
         <input
           ref={fileInputRef}

@@ -40,7 +40,7 @@ export const RichTextToolbar: React.FC<RichTextToolbarProps> = ({ isLight, onSyn
   };
 
   const insertCallout = () => {
-    insertHtml(`<div class="callout-box"><strong>Note:</strong> Key takeaway here...</div><p><br></p>`);
+    insertHtml(`<div class="callout-box"><strong>Note:</strong> Key takeaway here…</div><p><br></p>`);
   };
 
   const insertCodeSnippet = () => {
@@ -59,86 +59,86 @@ export const RichTextToolbar: React.FC<RichTextToolbarProps> = ({ isLight, onSyn
     onSyncNote();
   };
 
-  const btnCls = `p-1.5 rounded-md transition-colors flex items-center justify-center ${
+  const btnCls = `w-7 h-7 rounded-lg transition-colors flex items-center justify-center shrink-0 ${
     isLight
-      ? 'text-zinc-700 hover:bg-zinc-200/80 hover:text-zinc-950'
-      : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+      ? 'text-slate-600 hover:bg-slate-900/[0.06] hover:text-slate-950'
+      : 'text-zinc-400 hover:bg-white/[0.08] hover:text-zinc-100'
   }`;
 
-  const divCls = `w-px h-4 mx-0.5 ${isLight ? 'bg-zinc-300' : 'bg-white/15'}`;
+  const divCls = `w-px h-4 mx-0.5 shrink-0 ${isLight ? 'bg-slate-900/[0.08]' : 'bg-white/[0.08]'}`;
 
   return (
     <div
       onMouseDown={(e) => e.preventDefault()}
-      className={`studio-pop fixed top-[60px] sm:top-[68px] left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-16px)] overflow-x-auto flex items-center gap-0.5 px-2.5 py-1.5 rounded-full border ${
+      className={`studio-pop fixed top-[60px] left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-20px)] overflow-x-auto no-scrollbar flex items-center gap-0.5 px-2 py-1 rounded-xl border ${
         isLight ? 'studio-glass-light' : 'studio-glass-dark'
       }`}
     >
       <button title="Heading 1" className={btnCls} onClick={() => exec('formatBlock', 'H1')}>
-        <Heading1 className="w-3.5 h-3.5" />
+        <Heading1 className="w-3.5 h-3.5" strokeWidth={1.75} />
       </button>
       <button title="Heading 2" className={btnCls} onClick={() => exec('formatBlock', 'H2')}>
-        <Heading2 className="w-3.5 h-3.5" />
+        <Heading2 className="w-3.5 h-3.5" strokeWidth={1.75} />
       </button>
       <button title="Heading 3" className={btnCls} onClick={() => exec('formatBlock', 'H3')}>
-        <Heading3 className="w-3.5 h-3.5" />
+        <Heading3 className="w-3.5 h-3.5" strokeWidth={1.75} />
       </button>
 
       <div className={divCls} />
 
       <button title="Bold (Ctrl+B)" className={btnCls} onClick={() => exec('bold')}>
-        <Bold className="w-3.5 h-3.5" />
+        <Bold className="w-3.5 h-3.5" strokeWidth={1.75} />
       </button>
       <button title="Italic (Ctrl+I)" className={btnCls} onClick={() => exec('italic')}>
-        <Italic className="w-3.5 h-3.5" />
+        <Italic className="w-3.5 h-3.5" strokeWidth={1.75} />
       </button>
       <button title="Underline (Ctrl+U)" className={btnCls} onClick={() => exec('underline')}>
-        <Underline className="w-3.5 h-3.5" />
+        <Underline className="w-3.5 h-3.5" strokeWidth={1.75} />
       </button>
       <button title="Strikethrough" className={btnCls} onClick={() => exec('strikeThrough')}>
-        <Strikethrough className="w-3.5 h-3.5" />
+        <Strikethrough className="w-3.5 h-3.5" strokeWidth={1.75} />
       </button>
 
       <div className={divCls} />
 
-      <button title="Bullet List" className={btnCls} onClick={() => exec('insertUnorderedList')}>
-        <List className="w-3.5 h-3.5" />
+      <button title="Bullet list" className={btnCls} onClick={() => exec('insertUnorderedList')}>
+        <List className="w-3.5 h-3.5" strokeWidth={1.75} />
       </button>
-      <button title="Numbered List" className={btnCls} onClick={() => exec('insertOrderedList')}>
-        <ListOrdered className="w-3.5 h-3.5" />
+      <button title="Numbered list" className={btnCls} onClick={() => exec('insertOrderedList')}>
+        <ListOrdered className="w-3.5 h-3.5" strokeWidth={1.75} />
       </button>
-      <button title="Interactive Checklist" className={btnCls} onClick={insertChecklist}>
-        <CheckSquare className="w-3.5 h-3.5" />
-      </button>
-
-      <div className={divCls} />
-
-      <button title="Callout Box" className={btnCls} onClick={insertCallout}>
-        <MessageSquareQuote className="w-3.5 h-3.5" />
-      </button>
-      <button title="Code Snippet" className={btnCls} onClick={insertCodeSnippet}>
-        <Code className="w-3.5 h-3.5" />
+      <button title="Checklist" className={btnCls} onClick={insertChecklist}>
+        <CheckSquare className="w-3.5 h-3.5" strokeWidth={1.75} />
       </button>
 
       <div className={divCls} />
 
-      <div className="flex items-center gap-1 px-1" title="Highlight Selected Text">
-        <Highlighter className={`w-3.5 h-3.5 mr-0.5 ${isLight ? 'text-zinc-500' : 'text-zinc-400'}`} />
+      <button title="Callout" className={btnCls} onClick={insertCallout}>
+        <MessageSquareQuote className="w-3.5 h-3.5" strokeWidth={1.75} />
+      </button>
+      <button title="Inline code" className={btnCls} onClick={insertCodeSnippet}>
+        <Code className="w-3.5 h-3.5" strokeWidth={1.75} />
+      </button>
+
+      <div className={divCls} />
+
+      <div className="flex items-center gap-1 px-1 shrink-0" title="Highlight selected text">
+        <Highlighter className={`w-3.5 h-3.5 mr-0.5 ${isLight ? 'text-slate-400' : 'text-zinc-500'}`} strokeWidth={1.75} />
         {TEXT_HIGHLIGHT_COLORS.map((hl) => (
           <button
             key={hl.name}
             title={`Highlight: ${hl.name}`}
             onClick={() => applyHighlight(hl.color)}
-            className="w-4 h-4 rounded-full border border-white/25 hover:scale-110 transition-transform"
+            className="w-3.5 h-3.5 rounded-full hover:scale-115 transition-transform"
             style={{ backgroundColor: hl.text }}
           />
         ))}
         <button
-          title="Remove Highlight"
+          title="Clear highlight"
           onClick={() => applyHighlight('transparent')}
           className={btnCls}
         >
-          <Eraser className="w-3 h-3" />
+          <Eraser className="w-3 h-3" strokeWidth={1.75} />
         </button>
       </div>
     </div>

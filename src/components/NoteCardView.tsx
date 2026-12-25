@@ -144,6 +144,9 @@ export const NoteCardView: React.FC<NoteCardViewProps> = ({
     onChange(note.id, { contentHtml: editorRef.current.innerHTML, updatedAt: Date.now() }, false);
   };
 
+  const subtleBorder = isLightBoard ? 'rgba(15, 23, 42, 0.09)' : 'rgba(255, 255, 255, 0.08)';
+  const actionHover = isLightBoard ? 'hover:bg-slate-900/[0.06]' : 'hover:bg-white/[0.08]';
+
   return (
     <div
       data-note-id={note.id}
@@ -158,56 +161,46 @@ export const NoteCardView: React.FC<NoteCardViewProps> = ({
         height: note.height,
         zIndex: note.zIndex,
         backgroundColor: isLightBoard ? theme.lightBg : theme.darkBg,
-        borderColor: isSelected ? theme.accent : `${theme.accent}66`,
+        borderColor: isSelected ? theme.accent : subtleBorder,
         boxShadow: isSelected
-          ? `0 0 0 2px ${theme.accent}, 0 12px 36px -6px ${theme.glow}`
-          : `0 0 24px -8px ${theme.glow}, 0 10px 30px rgba(0,0,0,0.45)`,
+          ? `0 0 0 1px ${theme.accent}, 0 14px 36px -14px rgba(0,0,0,${isLightBoard ? '0.16' : '0.68'})`
+          : isLightBoard
+          ? '0 8px 24px -12px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.04)'
+          : '0 10px 28px -12px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255,255,255,0.03) inset',
         pointerEvents: isDrawingTool ? 'none' : 'auto',
       }}
-      className={`rounded-2xl border backdrop-blur-md flex flex-col transition-shadow duration-150 ${
-        isLightBoard ? 'text-zinc-900' : 'text-zinc-100'
+      className={`group rounded-xl border backdrop-blur-md flex flex-col transition-shadow duration-150 ${
+        isLightBoard ? 'text-slate-900' : 'text-zinc-100'
       }`}
     >
-      {/* Header Bar */}
+      {/* Slim Calm Header */}
       <div
         onPointerDown={handleHeaderPointerDown}
         style={{
           backgroundColor: isLightBoard ? theme.headerBgLight : theme.headerBgDark,
-          borderBottom: `1px solid ${theme.accent}33`,
+          borderBottom: `1px solid ${subtleBorder}`,
           touchAction: 'none',
         }}
-        className="px-3 py-2 rounded-t-2xl flex items-center gap-2 cursor-grab active:cursor-grabbing shrink-0"
+        className="px-3 py-2 rounded-t-xl flex items-center gap-2 cursor-grab active:cursor-grabbing shrink-0"
       >
-        <GripHorizontal className="w-3.5 h-3.5 shrink-0 opacity-60" style={{ color: theme.accent }} />
-        <input
-          type="text"
-          value={note.title}
-          placeholder="Note Title..."
-          onChange={(e) => onChange(note.id, { title: e.target.value, updatedAt: Date.now() }, false)}
-          onFocus={() => onStartEdit(note.id)}
-          onBlur={() => onEndEdit()}
-          className={`flex-1 min-w-0 bg-transparent text-xs font-semibold tracking-wide outline-none truncate ${
-            isLightBoard ? 'text-zinc-900 placeholder:text-zinc-500' : 'text-white placeholder:text-zinc-400'
-          }`}
-          style={{ fontFamily: "'Plus Jakarta Sans', Inter, sans-serif" }}
-        />
+        <GripHorizontal className="w-3.5 h-3.5 shrink-0 opacity-30 group-hover:opacity-60 transition-opacity" />
 
         {/* Semantic Color Picker Dot */}
-        <div className="relative flex items-center">
+        <div className="relative flex items-center shrink-0">
           <button
-            title={`Theme: ${theme.label} (${theme.role})`}
+            title={`Color: ${theme.label} (${theme.role})`}
             onClick={(e) => {
               e.stopPropagation();
               setShowColors((v) => !v);
             }}
-            className="w-3.5 h-3.5 rounded-full border border-white/40 hover:scale-110 transition-transform"
+            className="w-2.5 h-2.5 rounded-full hover:scale-125 transition-transform"
             style={{ backgroundColor: theme.accent }}
           />
           {showColors && (
             <div
               onPointerDown={(e) => e.stopPropagation()}
-              className={`absolute right-0 top-6 z-50 p-1.5 rounded-xl border flex gap-1.5 shadow-xl backdrop-blur-xl ${
-                isLightBoard ? 'bg-white border-zinc-200' : 'bg-zinc-900/95 border-white/15'
+              className={`studio-pop absolute left-0 top-5 z-50 p-1.5 rounded-lg border flex gap-1.5 ${
+                isLightBoard ? 'studio-glass-light' : 'studio-glass-dark'
               }`}
             >
               {(Object.keys(NOTE_THEMES) as NoteThemeId[]).map((tid) => (
@@ -218,8 +211,11 @@ export const NoteCardView: React.FC<NoteCardViewProps> = ({
                     onChange(note.id, { theme: tid, updatedAt: Date.now() }, true);
                     setShowColors(false);
                   }}
-                  className={`w-4 h-4 rounded-full border transition-transform hover:scale-115 ${
-                    note.theme === tid ? 'ring-2 ring-white scale-110' : 'border-white/30'
+                  className={`w-3.5 h-3.5 rounded-full transition-transform hover:scale-115 ${
+                    note.theme === tid
+                      ? 'ring-2 ring-[#5290ff] ring-offset-1 ' +
+                        (isLightBoard ? 'ring-offset-white' : 'ring-offset-[#14161c]')
+                      : ''
                   }`}
                   style={{ backgroundColor: NOTE_THEMES[tid].accent }}
                 />
@@ -228,45 +224,64 @@ export const NoteCardView: React.FC<NoteCardViewProps> = ({
           )}
         </div>
 
-        {/* Action buttons */}
-        <div className="flex items-center gap-0.5 opacity-70 hover:opacity-100 transition-opacity">
+        <input
+          type="text"
+          value={note.title}
+          placeholder="Untitled note"
+          onChange={(e) => onChange(note.id, { title: e.target.value, updatedAt: Date.now() }, false)}
+          onFocus={() => onStartEdit(note.id)}
+          onBlur={() => onEndEdit()}
+          className={`flex-1 min-w-0 bg-transparent text-xs font-semibold tracking-[-0.01em] outline-none truncate ${
+            isLightBoard
+              ? 'text-slate-900 placeholder:text-slate-400'
+              : 'text-zinc-100 placeholder:text-zinc-500'
+          }`}
+          style={{ fontFamily: "'Plus Jakarta Sans', Inter, sans-serif" }}
+        />
+
+        {/* Quiet Hover Actions */}
+        <div
+          className={`flex items-center gap-0.5 transition-opacity ${
+            isSelected ? 'opacity-75' : 'opacity-50 sm:opacity-0 sm:group-hover:opacity-75'
+          } hover:!opacity-100`}
+        >
           <button
-            title="Bring to Front"
+            title="Bring to front"
             onClick={(e) => {
               e.stopPropagation();
               onBringToFront(note.id);
             }}
-            className="p-1 rounded hover:bg-white/10"
+            className={`p-1 rounded-md transition-colors ${actionHover}`}
           >
             <ArrowUpToLine className="w-3 h-3" />
           </button>
           <button
-            title="Send to Back"
+            title="Send to back"
             onClick={(e) => {
               e.stopPropagation();
               onSendToBack(note.id);
             }}
-            className="p-1 rounded hover:bg-white/10"
+            className={`p-1 rounded-md transition-colors ${actionHover}`}
           >
             <ArrowDownToLine className="w-3 h-3" />
           </button>
           <button
-            title="Duplicate Note"
+            title="Duplicate note"
             onClick={(e) => {
               e.stopPropagation();
               onDuplicate(note.id);
             }}
-            className="p-1 rounded hover:bg-white/10"
+            className={`p-1 rounded-md transition-colors ${actionHover}`}
           >
             <Copy className="w-3 h-3" />
           </button>
           <button
-            title="Delete Note"
+            title="Delete note"
             onClick={(e) => {
               e.stopPropagation();
               onDelete(note.id);
             }}
-            className="p-1 rounded hover:bg-rose-500/20 hover:text-rose-400"
+            className="p-1 rounded-md transition-colors hover:bg-rose-500/15 hover:text-rose-400"
           >
             <Trash2 className="w-3 h-3" />
           </button>
@@ -288,22 +303,22 @@ export const NoteCardView: React.FC<NoteCardViewProps> = ({
         onKeyDown={(e) => {
           e.stopPropagation();
         }}
-        className={`note-editor flex-1 p-3.5 text-[13.5px] leading-relaxed overflow-y-auto outline-none select-text cursor-text ${
+        className={`note-editor flex-1 p-3.5 text-[13px] leading-relaxed overflow-y-auto outline-none select-text cursor-text ${
           isLightBoard ? 'note-editor-light' : 'note-editor-dark'
         }`}
       />
 
-      {/* Resize Handle */}
+      {/* Subtle Resize Handle */}
       {!isDrawingTool && (
         <div
           onPointerDown={handleResizePointerDown}
           title="Drag to resize"
           style={{ touchAction: 'none' }}
-          className="absolute right-0 bottom-0 w-6 h-6 sm:w-4 sm:h-4 cursor-nwse-resize flex items-end justify-end p-1 opacity-50 hover:opacity-100"
+          className="absolute right-0 bottom-0 w-6 h-6 sm:w-4 sm:h-4 cursor-nwse-resize flex items-end justify-end p-1 opacity-0 group-hover:opacity-60 hover:!opacity-100 transition-opacity"
         >
           <div
-            className="w-2 h-2 border-r-2 border-b-2 rounded-br-sm"
-            style={{ borderColor: theme.accent }}
+            className="w-2 h-2 border-r-[1.5px] border-b-[1.5px] rounded-br-[2px]"
+            style={{ borderColor: isSelected ? theme.accent : isLightBoard ? '#94a3b8' : '#71717a' }}
           />
         </div>
       )}

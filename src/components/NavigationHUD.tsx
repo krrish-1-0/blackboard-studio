@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { ZoomIn, ZoomOut, Maximize2, Compass } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ZoomIn, ZoomOut, Maximize2, Compass, Map as MapIcon } from 'lucide-react';
 import { NOTE_THEMES } from '../constants/themes';
 import type { Camera, DrawingElement, NoteCard } from '../types/board';
 import { getContentBounds, getElementBounds } from '../utils/drawingEngine';
@@ -29,6 +29,7 @@ export const NavigationHUD: React.FC<NavigationHUDProps> = ({
   onResetOrigin,
   onJumpToWorld,
 }) => {
+  const [showMinimap, setShowMinimap] = useState(true);
   const miniRef = useRef<HTMLCanvasElement>(null);
   const mapInfoRef = useRef<{ minX: number; minY: number; scale: number }>({
     minX: 0,
@@ -37,13 +38,14 @@ export const NavigationHUD: React.FC<NavigationHUDProps> = ({
   });
 
   useEffect(() => {
+    if (!showMinimap) return;
     const canvas = miniRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const W = 164;
-    const H = 96;
+    const W = 156;
+    const H = 90;
     ctx.clearRect(0, 0, W, H);
 
     const content = getContentBounds(elements, notes) ?? {
@@ -74,7 +76,7 @@ export const NavigationHUD: React.FC<NavigationHUDProps> = ({
     for (const el of elements) {
       const b = getElementBounds(el);
       ctx.fillStyle = el.color;
-      ctx.globalAlpha = 0.72;
+      ctx.globalAlpha = 0.65;
       ctx.fillRect(
         (b.x - minX) * scale,
         (b.y - minY) * scale,
@@ -85,7 +87,7 @@ export const NavigationHUD: React.FC<NavigationHUDProps> = ({
 
     for (const n of notes) {
       ctx.fillStyle = NOTE_THEMES[n.theme].accent;
-      ctx.globalAlpha = 0.9;
+      ctx.globalAlpha = 0.78;
       ctx.fillRect(
         (n.x - minX) * scale,
         (n.y - minY) * scale,
@@ -95,15 +97,16 @@ export const NavigationHUD: React.FC<NavigationHUDProps> = ({
     }
 
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = '#22d3ee';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(
-      (viewWorld.x - minX) * scale,
-      (viewWorld.y - minY) * scale,
-      viewWorld.w * scale,
-      viewWorld.h * scale
-    );
-  }, [camera, viewportW, viewportH, elements, notes]);
+    ctx.strokeStyle = '#5290ff';
+    ctx.fillStyle = 'rgba(82, 144, 255, 0.1)';
+    ctx.lineWidth = 1.25;
+    const vx = (viewWorld.x - minX) * scale;
+    const vy = (viewWorld.y - minY) * scale;
+    const vw = viewWorld.w * scale;
+    const vh = viewWorld.h * scale;
+    ctx.fillRect(vx, vy, vw, vh);
+    ctx.strokeRect(vx, vy, vw, vh);
+  }, [camera, viewportW, viewportH, elements, notes, showMinimap]);
 
   const handleMinimapPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -114,44 +117,79 @@ export const NavigationHUD: React.FC<NavigationHUDProps> = ({
   };
 
   const glassCls = isLight ? 'studio-glass-light' : 'studio-glass-dark';
+  const dividerCls = isLight ? 'bg-slate-900/[0.08]' : 'bg-white/[0.08]';
+  const btnCls = `w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
+    isLight
+      ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-900/[0.06]'
+      : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.08]'
+  }`;
 
   return (
-    <div className="fixed bottom-[76px] sm:bottom-3 right-2.5 sm:right-3 z-30 flex flex-col items-end gap-2">
-      {/* Live Minimap */}
-      <div className={`hidden sm:block p-1.5 rounded-2xl border ${glassCls}`}>
-        <canvas
-          ref={miniRef}
-          width={164}
-          height={96}
-          onPointerDown={(e) => {
-            handleMinimapPointer(e);
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            if (e.buttons === 1) handleMinimapPointer(e);
-          }}
-          className="rounded-xl cursor-crosshair block"
-          style={{ backgroundColor: isLight ? 'rgba(0,0,0,0.035)' : 'rgba(255,255,255,0.03)' }}
-        />
-      </div>
+    <div className="fixed bottom-[68px] sm:bottom-3 right-2.5 sm:right-3 z-30 flex flex-col items-end gap-2">
+      {/* Collapsible Live Minimap (desktop) */}
+      {showMinimap && (
+        <div className={`studio-dock-up hidden sm:block p-1 rounded-xl border ${glassCls}`}>
+          <canvas
+            ref={miniRef}
+            width={156}
+            height={90}
+            onPointerDown={(e) => {
+              handleMinimapPointer(e);
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              if (e.buttons === 1) handleMinimapPointer(e);
+            }}
+            className="rounded-lg cursor-crosshair block"
+            style={{
+              backgroundColor: isLight ? 'rgba(15, 23, 42, 0.025)' : 'rgba(255, 255, 255, 0.025)',
+            }}
+          />
+        </div>
+      )}
 
-      {/* Crisp Zoom Capsule */}
-      <div className={`px-2 py-1.5 rounded-full border flex items-center gap-0.5 text-xs ${glassCls}`}>
-        <button title="Zoom Out" onClick={() => onZoomStep(-0.15)} className="p-1.5 rounded-full hover:bg-white/10 transition">
-          <ZoomOut className="w-3.5 h-3.5" />
+      {/* Minimal Zoom Capsule */}
+      <div className={`px-1 py-1 rounded-xl border flex items-center gap-0.5 text-xs ${glassCls}`}>
+        <button title="Zoom out" aria-label="Zoom out" onClick={() => onZoomStep(-0.15)} className={btnCls}>
+          <ZoomOut className="w-3.5 h-3.5" strokeWidth={1.75} />
         </button>
-        <span className="w-11 text-center font-mono text-[11px] font-bold">
+        <button
+          title="Reset to origin & 100%"
+          onClick={onResetOrigin}
+          className={`h-7 px-1.5 min-w-[44px] rounded-lg font-mono text-[11px] font-medium tabular-nums transition-colors ${
+            isLight
+              ? 'text-slate-700 hover:bg-slate-900/[0.05]'
+              : 'text-zinc-300 hover:bg-white/[0.07]'
+          }`}
+        >
           {Math.round(camera.zoom * 100)}%
-        </span>
-        <button title="Zoom In" onClick={() => onZoomStep(0.15)} className="p-1.5 rounded-full hover:bg-white/10 transition">
-          <ZoomIn className="w-3.5 h-3.5" />
         </button>
-        <div className={`w-px h-4 mx-0.5 ${isLight ? 'bg-zinc-300' : 'bg-white/15'}`} />
-        <button title="Fit All Content" onClick={onFitAll} className="p-1.5 rounded-full hover:bg-white/10 transition">
-          <Maximize2 className="w-3.5 h-3.5" />
+        <button title="Zoom in" aria-label="Zoom in" onClick={() => onZoomStep(0.15)} className={btnCls}>
+          <ZoomIn className="w-3.5 h-3.5" strokeWidth={1.75} />
         </button>
-        <button title="Reset Origin" onClick={onResetOrigin} className="p-1.5 rounded-full hover:bg-white/10 transition">
-          <Compass className="w-3.5 h-3.5" />
+
+        <div className={`w-px h-3.5 mx-0.5 ${dividerCls}`} />
+
+        <button title="Fit all content" aria-label="Fit all content" onClick={onFitAll} className={btnCls}>
+          <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+        </button>
+        <button
+          title="Reset origin"
+          aria-label="Reset origin"
+          onClick={onResetOrigin}
+          className={`${btnCls} hidden sm:flex`}
+        >
+          <Compass className="w-3.5 h-3.5" strokeWidth={1.75} />
+        </button>
+        <button
+          title={showMinimap ? 'Hide minimap' : 'Show minimap'}
+          aria-label={showMinimap ? 'Hide minimap' : 'Show minimap'}
+          onClick={() => setShowMinimap((v) => !v)}
+          className={`${btnCls} hidden sm:flex ${
+            showMinimap ? 'text-[#5290ff]' : ''
+          }`}
+        >
+          <MapIcon className="w-3.5 h-3.5" strokeWidth={1.75} />
         </button>
       </div>
     </div>

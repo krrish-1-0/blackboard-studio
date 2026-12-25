@@ -66,8 +66,8 @@ export function App() {
   const [brushType, setBrushType] = useState<BrushType>('gel');
   const [shapeType, setShapeType] = useState<ShapeType>('arrow');
   const [eraserMode, setEraserMode] = useState<EraserMode>('stroke');
-  const [strokeColor, setStrokeColor] = useState<string>('#00F0FF');
-  const [strokeSize, setStrokeSize] = useState<number>(3);
+  const [strokeColor, setStrokeColor] = useState<string>('#5290FF');
+  const [strokeSize, setStrokeSize] = useState<number>(2);
   const [strokeOpacity, setStrokeOpacity] = useState<number>(1);
 
   // Selection & Editing
@@ -418,9 +418,9 @@ export function App() {
           const selBox = getSelectionBounds(activeBoard.elements, activeBoard.notes, selection);
           if (selBox && selection.elementIds.length > 0) {
             ctx.save();
-            ctx.strokeStyle = '#00F0FF';
-            ctx.lineWidth = 1.5 / activeBoard.camera.zoom;
-            ctx.setLineDash([6 / activeBoard.camera.zoom, 4 / activeBoard.camera.zoom]);
+            ctx.strokeStyle = '#5290FF';
+            ctx.lineWidth = 1.4 / activeBoard.camera.zoom;
+            ctx.setLineDash([5 / activeBoard.camera.zoom, 4 / activeBoard.camera.zoom]);
             ctx.strokeRect(selBox.x - 4, selBox.y - 4, selBox.w + 8, selBox.h + 8);
             ctx.restore();
           }
@@ -433,8 +433,8 @@ export function App() {
             const w = Math.abs(m.x2 - m.x1);
             const h = Math.abs(m.y2 - m.y1);
             ctx.save();
-            ctx.fillStyle = 'rgba(0, 240, 255, 0.1)';
-            ctx.strokeStyle = '#00F0FF';
+            ctx.fillStyle = 'rgba(82, 144, 255, 0.09)';
+            ctx.strokeStyle = '#5290FF';
             ctx.lineWidth = 1.2 / activeBoard.camera.zoom;
             ctx.fillRect(x, y, w, h);
             ctx.strokeRect(x, y, w, h);
@@ -942,6 +942,19 @@ export function App() {
     updateActiveBoard((b) => ({ ...b, camera: { x: 0, y: 0, zoom: 1 } }));
   };
 
+  const handleResetZoom = () => {
+    if (!activeBoard) return;
+    const cam = activeBoard.camera;
+    const cx = viewport.w / 2;
+    const cy = viewport.h / 2;
+    const wx = (cx - cam.x) / cam.zoom;
+    const wy = (cy - cam.y) / cam.zoom;
+    updateActiveBoard((b) => ({
+      ...b,
+      camera: { x: cx - wx, y: cy - wy, zoom: 1 },
+    }));
+  };
+
   const handleJumpToWorld = (wx: number, wy: number) => {
     if (!activeBoard) return;
     const z = activeBoard.camera.zoom;
@@ -1008,8 +1021,9 @@ export function App() {
 
   if (!loaded || !activeBoard) {
     return (
-      <div className="w-screen h-screen bg-black flex items-center justify-center text-cyan-400 text-sm font-medium">
-        Loading ObsidianBoard...
+      <div className="w-full h-dvh bg-[#101216] flex items-center justify-center gap-2.5 text-zinc-400 text-xs font-medium tracking-wide">
+        <span className="w-2 h-2 rounded-full bg-[#5290ff] animate-pulse" />
+        Loading ObsidianBoard…
       </div>
     );
   }
@@ -1025,12 +1039,13 @@ export function App() {
       : 'crosshair';
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden select-none">
-      {/* Top Glassmorphic Bar */}
+    <div className="relative w-full h-dvh overflow-hidden select-none">
+      {/* Top Frosted Floating Bar */}
       <TopBar
         boardName={activeBoard.name}
         themeId={activeBoard.theme}
         gridStyle={activeBoard.gridStyle}
+        zoom={activeBoard.camera.zoom}
         canUndo={undoStack.length > 0}
         canRedo={redoStack.length > 0}
         savedStatus={savedStatus}
@@ -1039,10 +1054,16 @@ export function App() {
         onRenameBoard={(name) => updateActiveBoard((b) => ({ ...b, name }))}
         onUndo={handleUndo}
         onRedo={handleRedo}
+        onResetZoom={handleResetZoom}
         onChangeTheme={(theme: ThemeId) => {
           updateActiveBoard((b) => ({ ...b, theme }));
-          if (theme === 'light' && strokeColor === '#FFFFFF') setStrokeColor('#18181B');
-          if (theme !== 'light' && strokeColor === '#18181B') setStrokeColor('#FFFFFF');
+          const lower = strokeColor.toLowerCase();
+          if (theme === 'light' && (lower === '#ffffff' || lower === '#e8ecf2')) {
+            setStrokeColor('#1E232E');
+          }
+          if (theme !== 'light' && (lower === '#18181b' || lower === '#1e232e')) {
+            setStrokeColor('#E8ECF2');
+          }
         }}
         onChangeGrid={(gridStyle: GridStyle) => updateActiveBoard((b) => ({ ...b, gridStyle }))}
         onAddNote={(nt) => {
@@ -1297,8 +1318,13 @@ export function App() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed top-16 right-4 z-50 px-3.5 py-2 rounded-xl bg-zinc-900/95 border border-cyan-400/40 text-cyan-300 text-xs font-medium shadow-2xl backdrop-blur-xl">
-          {toast}
+        <div
+          className={`studio-pop fixed top-[60px] right-3 z-50 px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-2 ${
+            isLight ? 'studio-glass-light' : 'studio-glass-dark'
+          }`}
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-[#5290ff] shrink-0" />
+          <span>{toast}</span>
         </div>
       )}
     </div>

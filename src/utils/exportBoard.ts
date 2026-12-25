@@ -5,11 +5,19 @@ import { drawElement, getContentBounds } from './drawingEngine';
 
 function adjustColorForPrintLight(hex: string): string {
   const clean = hex.trim().toLowerCase();
-  if (clean === '#ffffff' || clean === '#fff' || clean === '#f0fdf4' || clean === '#f8fafc') {
-    return '#18181B';
+  if (
+    clean === '#ffffff' ||
+    clean === '#fff' ||
+    clean === '#e8ecf2' ||
+    clean === '#ebf5ee' ||
+    clean === '#ebf0f7' ||
+    clean === '#f0fdf4' ||
+    clean === '#f8fafc'
+  ) {
+    return '#1E232E';
   }
-  if (clean === '#fde047') return '#CA8A04';
-  if (clean === '#00f0ff') return '#0891B2';
+  if (clean === '#fde047' || clean === '#facc15') return '#B45309';
+  if (clean === '#00f0ff') return '#2563EB';
   if (clean === '#00e676') return '#059669';
   return hex;
 }

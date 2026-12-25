@@ -22,7 +22,7 @@ export function createStarterBoard(): Board {
   return {
     id: generateId('board'),
     name: 'Welcome Studio',
-    tagColor: '#00F0FF',
+    tagColor: '#5290FF',
     theme: 'pitch-black',
     gridStyle: 'dots',
     camera: { x: 120, y: 90, zoom: 1 },
@@ -39,9 +39,9 @@ export function createStarterBoard(): Board {
         y: 170,
         w: 120,
         h: 25,
-        color: '#00F0FF',
-        size: 3,
-        opacity: 0.9,
+        color: '#5290FF',
+        size: 2.5,
+        opacity: 0.85,
         zIndex: 1,
         createdAt: now,
       },
@@ -57,9 +57,9 @@ export function createStarterBoard(): Board {
         y: 310,
         w: 120,
         h: 95,
-        color: '#FFB800',
-        size: 3,
-        opacity: 0.9,
+        color: '#E2A43B',
+        size: 2.5,
+        opacity: 0.85,
         zIndex: 2,
         createdAt: now,
       },
@@ -73,7 +73,7 @@ export function createStarterBoard(): Board {
         height: 290,
         theme: 'cyan',
         title: 'Main Concept: ObsidianBoard',
-        contentHtml: `<h2>Infinite Blackboard + Rich Notes</h2><p>Double-click anywhere to spawn a note, or press <span class="code-inline">P</span> to sketch right next to your cards.</p><ul><li><span style="background-color: rgba(0, 240, 255, 0.32); padding: 1px 4px; border-radius: 4px;">Hybrid 60fps Engine</span> — crisp DOM text + high-DPI canvas</li><li>Press <strong>Space + Drag</strong> or Middle-Click to pan</li></ul><div class="checklist-item"><input type="checkbox" checked /> <span>Try drawing an arrow with <strong>S</strong></span></div><div class="checklist-item"><input type="checkbox" /> <span>Switch themes or grids in the top bar</span></div>`,
+        contentHtml: `<h2>Infinite Canvas + Rich Notes</h2><p>Double-click anywhere to spawn a note, or press <span class="code-inline">P</span> to sketch right next to your cards.</p><ul><li><span style="background-color: rgba(82, 144, 255, 0.24); padding: 1px 5px; border-radius: 4px;">Hybrid 60fps Engine</span> — crisp DOM text + high-DPI canvas</li><li>Press <strong>Space + Drag</strong> or Middle-Click to pan</li></ul><div class="checklist-item"><input type="checkbox" checked /> <span>Try drawing an arrow with <strong>S</strong></span></div><div class="checklist-item"><input type="checkbox" /> <span>Switch themes or grids in the top bar</span></div>`,
         zIndex: 10,
         createdAt: now,
         updatedAt: now,
@@ -86,7 +86,7 @@ export function createStarterBoard(): Board {
         height: 215,
         theme: 'amber',
         title: 'Key Shortcuts & Formulas',
-        contentHtml: `<h3>Instant Tool Switching</h3><p><span class="code-inline">V</span> Select &nbsp; <span class="code-inline">T</span> Note &nbsp; <span class="code-inline">P</span> Pen &nbsp; <span class="code-inline">M</span> Marker</p><p><span class="code-inline">S</span> Shapes &nbsp; <span class="code-inline">E</span> Eraser &nbsp; <span class="code-inline">H</span> Pan &nbsp; <span class="code-inline">L</span> Laser</p><div class="callout-box"><strong>Pro Tip:</strong> Use <span style="background-color: rgba(253, 224, 71, 0.42); padding: 1px 4px; border-radius: 4px;">Ctrl+Z / Ctrl+Y</span> for full undo/redo!</div>`,
+        contentHtml: `<h3>Instant Tool Switching</h3><p><span class="code-inline">V</span> Select &nbsp; <span class="code-inline">T</span> Note &nbsp; <span class="code-inline">P</span> Pen &nbsp; <span class="code-inline">M</span> Marker</p><p><span class="code-inline">S</span> Shapes &nbsp; <span class="code-inline">E</span> Eraser &nbsp; <span class="code-inline">H</span> Pan &nbsp; <span class="code-inline">L</span> Laser</p><div class="callout-box"><strong>Pro Tip:</strong> Use <span style="background-color: rgba(226, 164, 59, 0.28); padding: 1px 5px; border-radius: 4px;">Ctrl+Z / Ctrl+Y</span> for full undo/redo!</div>`,
         zIndex: 11,
         createdAt: now,
         updatedAt: now,
@@ -99,7 +99,7 @@ export function createStarterBoard(): Board {
         height: 195,
         theme: 'emerald',
         title: 'Action Steps & Export',
-        contentHtml: `<h3>100% Local & Zero-Backend</h3><p>Every stroke and edit auto-saves to <strong>IndexedDB</strong>.</p><ul><li><strong>Copy Notes Text</strong> as clean Markdown</li><li><strong>Copy Board as Image</strong> directly to clipboard</li><li><strong>Export PDF</strong> in Dark or Print-Friendly Light mode</li></ul>`,
+        contentHtml: `<h3>100% Local &amp; Zero-Backend</h3><p>Every stroke and edit auto-saves to <strong>IndexedDB</strong>.</p><ul><li><strong>Copy Notes Text</strong> as clean Markdown</li><li><strong>Copy Board as Image</strong> directly to clipboard</li><li><strong>Export PDF</strong> in Dark or Print-Friendly Light mode</li></ul>`,
         zIndex: 12,
         createdAt: now,
         updatedAt: now,
@@ -110,7 +110,7 @@ export function createStarterBoard(): Board {
   };
 }
 
-export function createBlankBoard(name = 'Untitled Board', tagColor = '#00F0FF'): Board {
+export function createBlankBoard(name = 'Untitled Board', tagColor = '#5290FF'): Board {
   const now = Date.now();
   return {
     id: generateId('board'),
