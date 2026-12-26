@@ -47,6 +47,7 @@ export const BoardSidebar: React.FC<BoardSidebarProps> = ({
   const [query, setQuery] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!open) return null;
@@ -208,20 +209,35 @@ export const BoardSidebar: React.FC<BoardSidebarProps> = ({
                     <Copy className="w-3 h-3" />
                   </button>
                   {boards.length > 1 && (
-                    <button
-                      title="Delete board"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (window.confirm(`Delete "${b.name}"?`)) onDeleteBoard(b.id);
-                      }}
-                      className={`p-1 rounded transition-colors ${
-                        isLight
-                          ? 'hover:bg-rose-500/12 hover:text-rose-600'
-                          : 'hover:bg-rose-500/15 hover:text-rose-400'
-                      }`}
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
+                    confirmDeleteId === b.id ? (
+                      <button
+                        title="Confirm delete"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirmDeleteId(null);
+                          onDeleteBoard(b.id);
+                        }}
+                        onBlur={() => setConfirmDeleteId(null)}
+                        className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500 text-white hover:bg-rose-600 transition-colors"
+                      >
+                        Delete?
+                      </button>
+                    ) : (
+                      <button
+                        title="Delete board"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirmDeleteId(b.id);
+                        }}
+                        className={`p-1 rounded transition-colors ${
+                          isLight
+                            ? 'hover:bg-rose-500/12 hover:text-rose-600'
+                            : 'hover:bg-rose-500/15 hover:text-rose-400'
+                        }`}
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )
                   )}
                 </div>
               </div>
