@@ -1161,6 +1161,7 @@ export function App() {
         onPointerDown={handleCanvasPointerDown}
         onPointerMove={handleCanvasPointerMove}
         onPointerUp={handleCanvasPointerUp}
+        onPointerCancel={handleCanvasPointerUp}
         onDoubleClick={handleDoubleClick}
         onContextMenu={(e) => e.preventDefault()}
         style={{ cursor: cursorStyle, touchAction: 'none' }}
