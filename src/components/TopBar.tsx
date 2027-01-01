@@ -15,6 +15,7 @@ import {
   Grid,
   HelpCircle,
   Trash2,
+  ArrowLeft,
 } from 'lucide-react';
 import { BOARD_THEMES, NOTE_THEMES } from '../constants/themes';
 import type { GridStyle, NoteThemeId, ThemeId } from '../types/board';
@@ -159,6 +160,17 @@ export const TopBar: React.FC<TopBarProps> = ({
                 : 'text-zinc-100 hover:bg-white/[0.05] focus:bg-white/[0.06]'
             }`}
           />
+
+          <a
+            href="https://my-website-profiles.vercel.app"
+            target="_blank"
+            rel="noreferrer"
+            title="Return to Studio Hub"
+            className={`hidden lg:inline-flex h-7 items-center gap-1 px-2 rounded-md border text-[11px] font-medium transition-colors shrink-0 ${isLight ? 'border-slate-900/10 text-slate-500 hover:text-slate-900 hover:bg-slate-900/5' : 'border-white/10 text-zinc-400 hover:text-zinc-100 hover:bg-white/5'}`}
+          >
+            <ArrowLeft className="w-3 h-3" />
+            Hub
+          </a>
 
           <span
             title={savedStatus === 'saving' ? 'Saving locally…' : 'Saved locally'}
