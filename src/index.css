@@ -342,3 +342,48 @@ button, [role="button"], a { transition: background-color 140ms var(--bb-ease), 
 button:focus-visible, [role="button"]:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--studio-accent, #60a5fa); outline-offset: 2px; }
 @media (pointer: coarse) { button, [role="button"] { min-height: 36px; min-width: 36px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+/* === ObsidianBoard 2026 Deep UI/UX Upgrade === */
+:root {
+  --bb-hairline: rgba(255, 255, 255, 0.08);
+  --bb-hairline-hover: rgba(255, 255, 255, 0.18);
+  --bb-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  scroll-padding-top: 64px;
+  scroll-padding-bottom: 84px;
+}
+html, body, #root {
+  min-height: 100dvh;
+  font-feature-settings: "cv01" 1, "ss03" 1;
+}
+/* Tabular numerals for zoom %, coordinates, counters, and timestamps */
+.tabular-nums, [data-hud], time, kbd, code, .font-mono {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+/* Crisp floating HUD / dock press feedback */
+button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
+  touch-action: manipulation;
+}
+button:not(:disabled):active, [role="button"]:not([aria-disabled="true"]):active {
+  transform: scale(0.97);
+}
+/* Reduced-transparency solid surface fallback (WCAG / macOS accessibility) */
+@media (prefers-reduced-transparency: reduce) {
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: #18191e !important;
+  }
+}
+/* High-contrast border clarity */
+@media (prefers-contrast: more) {
+  button, [role="button"], input, textarea, [class*="border"] {
+    border-width: 1.5px !important;
+  }
+}
+/* WCAG 2.2 SC 2.5.5 touch targets on mobile / coarse pointers */
+@media (pointer: coarse) {
+  button:not(.compact-exempt), [role="button"]:not(.compact-exempt) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
