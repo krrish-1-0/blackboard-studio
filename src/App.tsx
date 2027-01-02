@@ -1039,7 +1039,7 @@ export function App() {
       : 'crosshair';
 
   return (
-    <div className="relative w-full h-dvh overflow-hidden select-none">
+    <main className="relative w-full h-dvh overflow-hidden select-none">
       {/* Top Frosted Floating Bar */}
       <TopBar
         boardName={activeBoard.name}
@@ -1328,7 +1328,7 @@ export function App() {
           <span>{toast}</span>
         </div>
       )}
-    </div>
+    </main>
   );
 }
 

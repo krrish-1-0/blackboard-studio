@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0f1412"/>
+  <rect x="48" y="48" width="1104" height="534" rx="20" fill="#151d1a" stroke="rgba(241,245,242,0.12)" stroke-width="1.5"/>
+  <rect x="96" y="108" width="64" height="64" rx="14" fill="#eab308"/>
+  <text x="128" y="150" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="26" fill="#0f1412">OB</text>
+  <text x="184" y="136" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="18" fill="#eab308" letter-spacing="2">OBSIDIANBOARD STUDIO</text>
+  <text x="184" y="164" font-family="Inter,system-ui,sans-serif" font-weight="500" font-size="16" fill="#94a39c">ATELIER SLATE CHALKBOARD &amp; NOTES</text>
+  <text x="96" y="290" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="56" fill="#f1f5f2">Infinite 2D Chalkboard</text>
+  <text x="96" y="356" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="56" fill="#f1f5f2">&amp; Visual Notes Studio</text>
+  <text x="96" y="424" font-family="Inter,system-ui,sans-serif" font-weight="400" font-size="24" fill="#c7d2cc">Vector ink, rich note cards, laser pointer, minimap, and instant PNG/PDF export.</text>
+  <rect x="96" y="482" width="184" height="44" rx="10" fill="#eab308"/>
+  <text x="188" y="510" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="16" fill="#0f1412">Infinite Canvas</text>
+  <rect x="300" y="482" width="196" height="44" rx="10" fill="rgba(241,245,242,0.06)" stroke="rgba(241,245,242,0.14)" stroke-width="1"/>
+  <text x="398" y="510" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="16" fill="#f1f5f2">Rich Note Cards</text>
+  <rect x="516" y="482" width="184" height="44" rx="10" fill="rgba(241,245,242,0.06)" stroke="rgba(241,245,242,0.14)" stroke-width="1"/>
+  <text x="608" y="510" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="16" fill="#f1f5f2">PNG &amp; PDF Export</text>
+</svg>

@@ -13,14 +13,14 @@ export interface BoardThemeConfig {
   defaultStrokeColor: string;
 }
 
-export const STUDIO_ACCENT = '#5290FF';
+export const STUDIO_ACCENT = '#EAB308';
 
 export const BOARD_THEMES: Record<ThemeId, BoardThemeConfig> = {
   'pitch-black': {
     id: 'pitch-black',
     name: 'Charcoal',
-    bg: '#101216',
-    surface: '#161920',
+    bg: '#0F1412',
+    surface: '#151C19',
     gridDot: 'rgba(226, 232, 240, 0.1)',
     gridLine: 'rgba(226, 232, 240, 0.036)',
     gridLineMajor: 'rgba(226, 232, 240, 0.072)',
@@ -55,7 +55,7 @@ export const BOARD_THEMES: Record<ThemeId, BoardThemeConfig> = {
   light: {
     id: 'light',
     name: 'Soft Paper',
-    bg: '#F7F8FA',
+    bg: '#F4F2EC',
     surface: '#FFFFFF',
     gridDot: 'rgba(15, 23, 42, 0.11)',
     gridLine: 'rgba(15, 23, 42, 0.042)',

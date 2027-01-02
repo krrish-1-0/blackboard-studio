@@ -1,4 +1,3 @@
-import { jsPDF } from 'jspdf';
 import { BOARD_THEMES, NOTE_THEMES } from '../constants/themes';
 import type { Board, NoteCard } from '../types/board';
 import { drawElement, getContentBounds } from './drawingEngine';
@@ -239,7 +238,7 @@ export function downloadBoardAsPNG(board: Board, forceLight = false): void {
   a.click();
 }
 
-export function exportBoardAsPDF(board: Board, mode: 'dark' | 'light'): void {
+export async function exportBoardAsPDF(board: Board, mode: 'dark' | 'light'): Promise<void> {
   const forceLight = mode === 'light';
   const canvas = renderBoardToOffscreenCanvas(board, { forceLight, scale: 2 });
   const imgData = canvas.toDataURL('image/png');
@@ -248,6 +247,7 @@ export function exportBoardAsPDF(board: Board, mode: 'dark' | 'light'): void {
   const height = canvas.height / 2;
   const orientation = width >= height ? 'landscape' : 'portrait';
 
+  const { jsPDF } = await import('jspdf');
   const pdf = new jsPDF({
     orientation,
     unit: 'px',

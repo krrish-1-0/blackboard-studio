@@ -73,7 +73,7 @@ export function createStarterBoard(): Board {
         height: 290,
         theme: 'cyan',
         title: 'Main Concept: ObsidianBoard',
-        contentHtml: `<h2>Infinite Canvas + Rich Notes</h2><p>Double-click anywhere to spawn a note, or press <span class="code-inline">P</span> to sketch right next to your cards.</p><ul><li><span style="background-color: rgba(82, 144, 255, 0.24); padding: 1px 5px; border-radius: 4px;">Hybrid 60fps Engine</span> — crisp DOM text + high-DPI canvas</li><li>Press <strong>Space + Drag</strong> or Middle-Click to pan</li></ul><div class="checklist-item"><input type="checkbox" checked /> <span>Try drawing an arrow with <strong>S</strong></span></div><div class="checklist-item"><input type="checkbox" /> <span>Switch themes or grids in the top bar</span></div>`,
+        contentHtml: `<h2>Infinite Canvas + Rich Notes</h2><p>Double-click anywhere to spawn a note, or press <span class="code-inline">P</span> to sketch right next to your cards.</p><ul><li><span style="background-color: rgba(82, 144, 255, 0.24); padding: 1px 5px; border-radius: 4px;">Hybrid 60fps Engine</span> — crisp DOM text + high-DPI canvas</li><li>Press <strong>Space + Drag</strong> or Middle-Click to pan</li></ul><div class="checklist-item"><input type="checkbox" aria-label="Checklist item" checked /> <span>Try drawing an arrow with <strong>S</strong></span></div><div class="checklist-item"><input type="checkbox" aria-label="Checklist item" /> <span>Switch themes or grids in the top bar</span></div>`,
         zIndex: 10,
         createdAt: now,
         updatedAt: now,

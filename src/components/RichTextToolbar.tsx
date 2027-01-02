@@ -35,7 +35,7 @@ export const RichTextToolbar: React.FC<RichTextToolbarProps> = ({ isLight, onSyn
 
   const insertChecklist = () => {
     insertHtml(
-      `<div class="checklist-item"><input type="checkbox" /> <span>To-do item</span></div><p><br></p>`
+      `<div class="checklist-item"><input type="checkbox" aria-label="Checklist item" /> <span>To-do item</span></div><p><br></p>`
     );
   };
 
