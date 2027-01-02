@@ -1,24 +1,17 @@
-# Deep Competitor Research & Upgrade Plan — `blackboard-studio`
+# UI/UX Visual Redesign Research — `blackboard-studio`
 
-**Brand Family:** Deep Productivity  
-**Purpose:** Infinite blackboard canvas for sketching diagrams, math notes, and instant PDF export.  
-**Branch:** `upgrade` (branched fresh from `main`; `main` untouched)
+**Design System:** Swiss Precision Workspace (Linear / Notion / Craft)  
+**Branch:** `upgrade` (pure UI/UX redesign — zero unrequested feature bloat)
 
-## 1. Top 5 Competitors Studied
+## Top 5 UI/UX References Studied
 1. **Excalidraw**
 2. **tldraw**
 3. **Miro**
 4. **FigJam**
-5. **Concepts App**
+5. **Concepts**
 
-## 2. Key Patterns Adopted (Original Implementation)
-- **Keyboard-first velocity** (inspired by Linear, Raycast, Excalidraw): Instant `Ctrl+K` / `Cmd+K` Command Palette with action search and cross-studio app switching.
-- **Distraction-free focus** (inspired by Readwise Reader, Lichess, Calm): One-tap / `Alt+F` Fullscreen Zen Mode and clean viewport ergonomics.
-- **Resilient local-first feedback** (inspired by LocalSend, PairDrop, Obsidian): Automatic online/offline status notifications so users know local data stays safe.
-- **Accessibility & Technical SEO** (WCAG 2.2 AA): Skip-to-content navigation, high-contrast `:focus-visible` rings, `prefers-reduced-motion`, canonical tags, OpenGraph/Twitter metadata, JSON-LD schema, `robots.txt`, `sitemap.xml`, and HSTS + tailored `Permissions-Policy` headers.
-
-## 3. Upgrades Shipped in This Repo
-- Ctrl+K Command Palette
-- Zero-Chrome Fullscreen Canvas Mode
-- Touch-safe mobile ergonomics
-- SEO + JSON-LD + HSTS
+## Visual & Ergonomic Changes Applied
+- **Typography:** Upgraded to `"Space Grotesk", "Inter", system-ui, sans-serif` (display) and `"Inter", system-ui, -apple-system, sans-serif` (body) with tight display tracking, optical reading line-height, and `tabular-nums` alignment.
+- **Surface & Depth System:** Added ambient top radial luminance, translucent glass headers/navs, refined card radii (`12px`), crisp hairline borders, and subtle hover elevation.
+- **Tactile Interaction Design:** Added smooth `cubic-bezier(0.22, 1, 0.36, 1)` micro-interactions, button press feedback, luminous accent focus halos on inputs, and sleek custom scrollbars.
+- **Responsive & Accessibility Craft:** Mobile `>= 42px` touch targets, fluid `clamp()` display scaling, WCAG 2.2 AA `:focus-visible` rings, and `prefers-reduced-motion` compliance.
